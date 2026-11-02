@@ -1,6 +1,7 @@
 import { Launch } from './scenes/Launch';
 import { CalculusCaverns } from './scenes/CalculusCaverns';
 import { Playground } from './scenes/Playground';
+import { StoryMap } from './scenes/StoryMap';
 import { Boot } from './scenes/Boot';
 import { Game as MainGame } from './scenes/Game';
 import { GameOver } from './scenes/GameOver';
@@ -29,6 +30,7 @@ const config = {
         Launch,
         CalculusCaverns,
         Playground,
+        StoryMap,
         Preloader,
         MainMenu,
         MainGame,

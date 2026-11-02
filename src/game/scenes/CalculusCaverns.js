@@ -24,6 +24,7 @@ const THEMES = {
         ticks: '#2e2a3a', tickAlpha: 0.6, arrows: '#6b4fbf',
         hole: '#f7f3fd', holeStroke: '#4a3a7a', marks: '#4a3a7a',
         crystal: '#9b7be0', crystalStroke: '#5a3fae',
+        figure: '#2e2a3a', beam: '#f0c33c', beamAlpha: 0.3,
         label: '#2e2a3a', fnLabel: '#4a3a7a',
         eyebrow: '#5a3fae', title: '#2e2a3a', tagline: '#5e5670', footer: '#5e5670',
         btn: { text: '#2e2a3a', bg: '#f7f3fd', border: '#4a3a7a', shadow: '#4a3a7a' },
@@ -38,6 +39,7 @@ const THEMES = {
         ticks: '#cfc4f2', tickAlpha: 0.55, arrows: '#b79cff',
         hole: '#17122a', holeStroke: '#c7b2ff', marks: '#8f74e6',
         crystal: '#7fe8d6', crystalStroke: '#bff5ea',
+        figure: '#e6dcff', beam: '#fff3b0', beamAlpha: 0.2,
         label: '#cfc4f2', fnLabel: '#c7b2ff',
         eyebrow: '#b79cff', title: '#f4f0ff', tagline: '#b3aacb', footer: '#9d94b8',
         btn: { text: '#ece6ff', bg: '#1f1838', border: '#8f74e6', shadow: '#4b3a8f' },
@@ -54,7 +56,7 @@ export class CalculusCaverns extends Scene
         super('CalculusCaverns');
     }
 
-    create ()
+    create (data)
     {
         this.cameras.main.setBackgroundColor('#0b0817');
         this.rnd = new PMath.RandomDataGenerator([ 'calculus-caverns' ]);
@@ -85,8 +87,10 @@ export class CalculusCaverns extends Scene
         keys.on('keydown-ESC', () => this.landed && this.backToSubjects());
 
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion)
+        if (reduceMotion || (data && data.landed))
         {
+            // Coming back from the map: skip the fall and show the landed page
+            this.cameras.main.fadeIn(250, 0, 0, 0);
             this.land(false);
         }
         else
@@ -207,7 +211,7 @@ export class CalculusCaverns extends Scene
     startStory ()
     {
         this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Playground'));
+        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('StoryMap'));
     }
 
     backToSubjects ()
@@ -333,6 +337,60 @@ export class CalculusCaverns extends Scene
         g2.strokeTriangle(1120, 488, 1126, 470, 1132, 488);
         g2.strokeTriangle(1134, 494, 1140, 478, 1146, 494);
 
+        // Explorer on the rising slope: stick figure, hard hat, flashlight
+        {
+            let i = 0;
+            bottom.forEach((p, k) => { if (Math.abs(p.x - 800) < Math.abs(bottom[i].x - 800)) { i = k; } });
+            const p = bottom[i];
+            const q = bottom[Math.min(i + 3, bottom.length - 1)];
+            const m = (q.y - p.y) / (q.x - p.x);
+            const fg = this.add.graphics({ x: p.x, y: p.y });
+            inner.add(fg);
+
+            // Flashlight beam (behind the figure)
+            const lens = { x: 19, y: -26 };
+            const beam = [ lens ];
+            for (let a = -48; a <= -20; a += 4)
+            {
+                beam.push({ x: lens.x + Math.cos(deg(a)) * 80, y: lens.y + Math.sin(deg(a)) * 80 });
+            }
+            fg.fillStyle(hex(t.beam), t.beamAlpha);
+            fg.fillPoints(beam, true);
+
+            // Body
+            fg.lineStyle(2.4, hex(t.figure), 1);
+            const L = [ -5, -5 * m ];
+            const R = [ 5, 5 * m ];
+            fg.lineBetween(0, -16, L[0], L[1]);
+            fg.lineBetween(0, -16, R[0], R[1]);
+            fg.lineBetween(0, -16, 0, -29);
+            fg.lineBetween(0, -26, -7, -19);
+            fg.lineBetween(0, -26, 12, -25);
+
+            // Head
+            fg.fillStyle(hex(t.hole), 1);
+            fg.fillCircle(0, -35, 5);
+            fg.strokeCircle(0, -35, 5);
+
+            // Hard hat: dome, brim and a ridge
+            const dome = [];
+            for (let a = 180; a <= 360; a += 15) { dome.push({ x: Math.cos(deg(a)) * 7, y: -37 + Math.sin(deg(a)) * 7 }); }
+            fg.fillStyle(hex('#f0c33c'), 1);
+            fg.fillPoints(dome, true);
+            fg.lineStyle(1.6, hex(t.figure), 1);
+            strokeLines(fg, dome);
+            fg.lineStyle(2.2, hex(t.figure), 1);
+            fg.lineBetween(-10, -37, 10, -37);
+            fg.lineStyle(1.4, hex(t.figure), 1);
+            fg.lineBetween(0, -44, 0, -38);
+
+            // Flashlight in the hand
+            fg.lineStyle(4.5, hex(t.figure), 1);
+            fg.lineBetween(12, -25, 18, -26);
+            fg.fillStyle(hex(t.beam), 1);
+            fg.fillCircle(19, -26, 2.2);
+        }
+
         // Dust specks (dark only)
         if (t.glow)
         {
@@ -344,33 +402,21 @@ export class CalculusCaverns extends Scene
             });
         }
 
-        // Graph labels
-        const label = (x, y, text, color) =>
-        {
-            inner.add(this.add.text(x, y - 19, text, { fontFamily: BODY, fontSize: '22px', color }));
-        };
-        label(1196, 672, '[text here]', t.label);
-        label(694, 128, '[text here]', t.label);
-        label(1100, 560, '[text here]', t.fnLabel);
-        label(1150, 246, '[text here]', t.fnLabel);
-
         // Title block
-        const eyebrow = this.add.text(168, 92, '[text here]', { fontFamily: BODY, fontSize: '24px', color: t.eyebrow });
-        const title = this.add.text(168, eyebrow.y + eyebrow.height + 8, '[text here]', {
+        const title = this.add.text(168, 150, 'Calculus Caverns', {
             fontFamily: HAND, fontStyle: 'bold', fontSize: '108px', color: t.title, wordWrap: { width: 520 }, lineSpacing: -22
         });
         if (t.glow) { title.setShadow(0, 0, 'rgba(183,156,255,0.35)', 18, false, true); }
-        const tagline = this.add.text(168, title.y + title.height + 8, '[text here]', { fontFamily: BODY, fontSize: '26px', color: t.tagline });
-        inner.add([ eyebrow, title, tagline ]);
+        const tagline = this.add.text(168, title.y + title.height + 8, 'World IV', { fontFamily: BODY, fontSize: '30px', color: t.tagline });
+        inner.add([ title, tagline ]);
 
         // Menu buttons
         const buttons = [];
         const items = [
-            { text: '[text here]', primary: true, action: () => this.startStory() },
-            { text: '[text here]', action: () => {} },
-            { text: '[text here]', action: () => {} }
+            { text: 'Story Mode', primary: true, action: () => this.startStory() },
+            { text: 'Speedrun Mode', action: () => {} }
         ];
-        let by = 382;
+        let by = tagline.y + tagline.height + 34;
         items.forEach((it) =>
         {
             const b = this.makeButton(168, by, it.text, it.primary ? t.primary : t.btn, it.action);
@@ -380,13 +426,10 @@ export class CalculusCaverns extends Scene
         });
 
         // Back button (top left)
-        const back = this.makeButton(168, 28, '←', t.btn, () => this.backToSubjects());
+        const back = this.makeButton(168, 44, '←', t.btn, () => this.backToSubjects());
         inner.add(back);
         buttons.push(back);
 
-        // Footer
-        inner.add(this.add.text(168, 672, '[text here]', { fontFamily: BODY, fontSize: '20px', color: t.footer }));
-        inner.add(this.add.text(1248, 672, '[text here]', { fontFamily: BODY, fontSize: '20px', color: t.footer }).setOrigin(1, 0));
 
         return { outer, inner, buttons, glows, twinkles };
     }
