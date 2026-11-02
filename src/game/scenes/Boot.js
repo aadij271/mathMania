@@ -18,7 +18,7 @@ export class Boot extends Scene
     create ()
     {
         // Wait for the hand-drawn fonts so text doesn't render in a fallback face first.
-        const faces = [ '400 72px "Gochi Hand"', '400 26px "Patrick Hand"' ];
+        const faces = [ '400 72px "Patrick Hand"', '400 26px "Patrick Hand"' ];
         const fontsReady = (document.fonts && document.fonts.load)
             ? Promise.all(faces.map((f) => document.fonts.load(f)))
             : Promise.resolve();

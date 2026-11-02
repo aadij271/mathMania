@@ -26,7 +26,7 @@ export class Playground extends Scene
         this.physics.add.existing(this.player);
         this.player.body.setCollideWorldBounds(true);
 
-        this.label = this.add.text(this.player.x, this.player.y, 'P', {
+        this.label = this.add.text(this.player.x, this.player.y, '[text here]', {
             fontFamily: 'monospace',
             fontSize: '28px',
             color: '#000000'

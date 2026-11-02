@@ -7,7 +7,7 @@ import { hex, deg, makePaperTexture, bezierPoints, strokeLines } from '../ui/ske
 
 const W = 1280;
 const H = 720;
-const HAND = '"Gochi Hand", "Patrick Hand", cursive';
+const HAND = '"Patrick Hand", cursive';
 const BODY = '"Patrick Hand", cursive';
 
 const TOP = [[680, 200], [[760, 120, 820, 330, 900, 300], [980, 270, 1000, 150, 1080, 190], [1140, 220, 1170, 300, 1220, 260]]];
@@ -349,26 +349,26 @@ export class CalculusCaverns extends Scene
         {
             inner.add(this.add.text(x, y - 19, text, { fontFamily: BODY, fontSize: '22px', color }));
         };
-        label(1196, 672, 'x', t.label);
-        label(694, 128, 'y', t.label);
-        label(1100, 560, 'g(x)', t.fnLabel);
-        label(1150, 246, 'h(x)', t.fnLabel);
+        label(1196, 672, '[text here]', t.label);
+        label(694, 128, '[text here]', t.label);
+        label(1100, 560, '[text here]', t.fnLabel);
+        label(1150, 246, '[text here]', t.fnLabel);
 
         // Title block
-        const eyebrow = this.add.text(168, 92, 'World V · Calculus', { fontFamily: BODY, fontSize: '24px', color: t.eyebrow });
-        const title = this.add.text(168, eyebrow.y + eyebrow.height + 8, 'Calculus Caverns', {
-            fontFamily: HAND, fontSize: '108px', color: t.title, wordWrap: { width: 520 }, lineSpacing: -22
+        const eyebrow = this.add.text(168, 92, '[text here]', { fontFamily: BODY, fontSize: '24px', color: t.eyebrow });
+        const title = this.add.text(168, eyebrow.y + eyebrow.height + 8, '[text here]', {
+            fontFamily: HAND, fontStyle: 'bold', fontSize: '108px', color: t.title, wordWrap: { width: 520 }, lineSpacing: -22
         });
         if (t.glow) { title.setShadow(0, 0, 'rgba(183,156,255,0.35)', 18, false, true); }
-        const tagline = this.add.text(168, title.y + title.height + 8, 'Find the slope. Climb the wall.', { fontFamily: BODY, fontSize: '26px', color: t.tagline });
+        const tagline = this.add.text(168, title.y + title.height + 8, '[text here]', { fontFamily: BODY, fontSize: '26px', color: t.tagline });
         inner.add([ eyebrow, title, tagline ]);
 
         // Menu buttons
         const buttons = [];
         const items = [
-            { text: '▸ Story mode', primary: true, action: () => this.startStory() },
-            { text: 'Speedrun mode', action: () => {} },
-            { text: 'Settings', action: () => {} }
+            { text: '[text here]', primary: true, action: () => this.startStory() },
+            { text: '[text here]', action: () => {} },
+            { text: '[text here]', action: () => {} }
         ];
         let by = 382;
         items.forEach((it) =>
@@ -379,16 +379,21 @@ export class CalculusCaverns extends Scene
             by += b.meta.h + 18;
         });
 
+        // Back button (top left)
+        const back = this.makeButton(168, 28, '←', t.btn, () => this.backToSubjects());
+        inner.add(back);
+        buttons.push(back);
+
         // Footer
-        inner.add(this.add.text(168, 672, 'Press Enter to begin · Esc to change subject', { fontFamily: BODY, fontSize: '20px', color: t.footer }));
-        inner.add(this.add.text(1248, 672, 'v0.1 · MVP', { fontFamily: BODY, fontSize: '20px', color: t.footer }).setOrigin(1, 0));
+        inner.add(this.add.text(168, 672, '[text here]', { fontFamily: BODY, fontSize: '20px', color: t.footer }));
+        inner.add(this.add.text(1248, 672, '[text here]', { fontFamily: BODY, fontSize: '20px', color: t.footer }).setOrigin(1, 0));
 
         return { outer, inner, buttons, glows, twinkles };
     }
 
     makeButton (x, y, label, c, action)
     {
-        const text = this.add.text(28, 0, label, { fontFamily: BODY, fontSize: '30px', color: c.text });
+        const text = this.add.text(28, 0, label, { fontFamily: BODY, fontStyle: 'bold', fontSize: '30px', color: c.text });
         const w = text.width + 56;
         const h = Math.max(52, text.height + 16);
         text.setY((h - text.height) / 2);
