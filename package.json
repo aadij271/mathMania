@@ -1,6 +1,6 @@
 {
   "name": "math-mania",
-  "description": "Math Mania: a math game built with Phaser 3 and Vite.",
+  "description": "Math Mania: a math game built with Phaser 4 and Vite.",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
