@@ -1,0 +1,489 @@
+/* PAPYRUS - Hand-Drawn Sketchbook HTML5 UI Kit, by cotara_gold, CC BY 4.0.
+   https://cotara-gold.itch.io/papyrus-hand-drawn-sketchbook-html5-ui-kit
+   The kit's CSS, trimmed to the pieces the game uses, then Math Mania's own rules. */
+
+.papyrus {
+    --paper-bg: #fdfaf0;
+    --paper-lines: rgba(160, 185, 200, 0.4);
+    --ink-color: #2c2c2c;
+    --ink-highlight: #d73a49;
+    font-family: 'Patrick Hand', cursive;
+    color: var(--ink-color);
+}
+
+.papyrus,
+.papyrus * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+@keyframes text-wobble-soft {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-1px, 1px) rotate(-0.5deg); }
+    100% { transform: translate(0.5px, -0.5px) rotate(0.5deg); }
+}
+
+@keyframes paper-boil {
+    0% {
+        clip-path: polygon(1% 2%, 14% 1%, 29% 3%, 44% 0%, 59% 2%, 74% 1%, 89% 3%, 99% 2%, 98% 14%, 100% 29%, 97% 44%, 99% 59%, 100% 74%, 97% 89%, 98% 99%, 84% 98%, 71% 100%, 54% 98%, 41% 99%, 24% 97%, 11% 99%, 1% 98%, 2% 84%, 0% 71%, 1% 54%, 2% 41%, 0% 24%, 1% 11%);
+    }
+    50% {
+        clip-path: polygon(3% 0%, 16% 2%, 27% 1%, 46% 2%, 57% 1%, 76% 2%, 87% 1%, 97% 0%, 100% 16%, 99% 27%, 98% 46%, 100% 57%, 98% 76%, 100% 87%, 100% 100%, 86% 99%, 73% 97%, 56% 99%, 43% 98%, 26% 99%, 13% 97%, 3% 100%, 0% 86%, 1% 73%, 2% 56%, 0% 43%, 1% 26%, 3% 13%);
+    }
+    100% {
+        clip-path: polygon(2% 1%, 15% 0%, 28% 2%, 45% 0%, 58% 3%, 75% 0%, 88% 2%, 98% 1%, 100% 15%, 98% 28%, 100% 45%, 97% 58%, 100% 75%, 98% 88%, 99% 98%, 85% 100%, 72% 98%, 55% 100%, 42% 97%, 25% 100%, 12% 98%, 2% 99%, 0% 85%, 2% 72%, 0% 55%, 3% 42%, 0% 25%, 2% 12%);
+    }
+}
+
+@keyframes paper-boil-wide {
+    0% { clip-path: polygon(1% 3%, 15% 1%, 32% 4%, 48% 0%, 65% 3%, 82% 1%, 96% 4%, 99% 10%, 98% 45%, 100% 85%, 97% 96%, 85% 98%, 68% 95%, 52% 99%, 35% 96%, 18% 99%, 4% 95%, 1% 85%, 2% 45%, 0% 10%); }
+    50% { clip-path: polygon(2% 1%, 18% 3%, 35% 0%, 52% 2%, 68% 1%, 85% 4%, 98% 2%, 100% 15%, 97% 50%, 99% 90%, 96% 99%, 82% 96%, 65% 99%, 48% 97%, 32% 100%, 15% 96%, 1% 98%, 0% 90%, 1% 50%, 2% 15%); }
+    100% { clip-path: polygon(1% 3%, 15% 1%, 32% 4%, 48% 0%, 65% 3%, 82% 1%, 96% 4%, 99% 10%, 98% 45%, 100% 85%, 97% 96%, 85% 98%, 68% 95%, 52% 99%, 35% 96%, 18% 99%, 4% 95%, 1% 85%, 2% 45%, 0% 10%); }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; transform: translateY(0); }
+    50% { opacity: 0; transform: translateY(3px); }
+}
+
+.papyrus .ink-splatter {
+    position: absolute;
+    background-color: var(--ink-color);
+    border-radius: 50%;
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.papyrus .dialogue-paper .ink-splatter {
+    opacity: 0.6;
+}
+
+.paper-wrapper {
+    filter: drop-shadow(8px 12px 10px rgba(0, 0, 0, 0.6));
+    perspective: 1000px;
+    transition: transform 0.1s ease-out;
+    width: 90%;
+    max-width: 450px;
+}
+
+.paper {
+    background-color: var(--paper-bg);
+    background-image:
+        linear-gradient(transparent 95%, var(--paper-lines) 95%),
+        linear-gradient(to right, transparent 5%, rgba(200, 100, 100, 0.2) 5%, rgba(200, 100, 100, 0.2) 6%, transparent 6%);
+    background-size: 100% 40px, 100% 100%;
+    background-position: 0 10px;
+    padding: 80px 40px 60px 60px;
+    position: relative;
+    clip-path: polygon(
+        2% 1%, 15% 0%, 28% 2%, 45% 0%, 58% 3%, 75% 0%, 88% 2%, 98% 1%,
+        100% 15%, 98% 28%, 100% 45%, 97% 58%, 100% 75%, 98% 88%, 99% 98%,
+        85% 100%, 72% 98%, 55% 100%, 42% 97%, 25% 100%, 12% 98%, 2% 99%,
+        0% 85%, 2% 72%, 0% 55%, 3% 42%, 0% 25%, 2% 12%
+    );
+    animation: paper-boil 0.4s infinite steps(3);
+}
+
+.header-title {
+    font-family: 'Indie Flower', cursive;
+    font-size: 4.5rem;
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: 3px;
+    line-height: 1;
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.header-title::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 10%;
+    width: 80%;
+    height: 8px;
+    background: var(--ink-color);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    transform: rotate(-1.5deg);
+}
+
+.menu-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    align-items: center;
+}
+
+.menu-item {
+    position: relative;
+    font-size: 2.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 5px 20px;
+    transition: color 0.2s;
+}
+
+.menu-item::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 115%;
+    height: 140%;
+    border: 3.5px solid var(--ink-highlight);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    transform: translate(-50%, -50%) scale(0.9) rotate(3deg);
+    opacity: 0;
+    transition: all 0.15s ease-out;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.menu-item::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 5%;
+    width: 90%;
+    height: 3px;
+    background: var(--ink-highlight);
+    border-radius: 50%;
+    transform: scaleX(0) rotate(-2deg);
+    transform-origin: left;
+    transition: transform 0.2s ease-out;
+    opacity: 0;
+}
+
+.menu-item:hover {
+    color: var(--ink-highlight);
+}
+
+.menu-item:hover::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-1deg);
+}
+
+.menu-item:hover::after {
+    opacity: 0.7;
+    transform: scaleX(1) rotate(-1.5deg);
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 100;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-paper {
+    background-color: var(--paper-bg);
+    padding: 40px;
+    text-align: center;
+    width: 80%;
+    max-width: 350px;
+    clip-path: polygon(
+        2% 2%, 98% 1%, 100% 98%, 1% 99%
+    );
+    animation: paper-boil 0.35s infinite steps(2);
+    filter: drop-shadow(5px 5px 0px rgba(0,0,0,0.8));
+    transform: scale(0.8) rotate(-2deg);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.active .modal-paper {
+    transform: scale(1) rotate(1deg);
+}
+
+.modal-title {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: var(--ink-highlight);
+}
+
+.modal-btn {
+    background: transparent;
+    border: 2px solid var(--ink-color);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    padding: 10px 20px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.5rem;
+    color: var(--ink-color);
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+}
+
+.modal-btn:hover {
+    background: var(--ink-color);
+    color: var(--paper-bg);
+}
+
+.dialogue-wrapper {
+    width: 95%;
+    max-width: 850px;
+    filter: drop-shadow(5px 15px 10px rgba(0, 0, 0, 0.7));
+    position: relative;
+}
+
+.dialogue-paper {
+    background-color: var(--paper-bg);
+    background-image: linear-gradient(transparent 90%, var(--paper-lines) 90%);
+    background-size: 100% 30px;
+    background-position: 0 5px;
+    padding: 25px 35px 35px 35px;
+    display: flex;
+    gap: 25px;
+    animation: paper-boil-wide 0.5s infinite steps(3);
+    min-height: 180px;
+    position: relative;
+    cursor: pointer;
+}
+
+.portrait-box {
+    width: 110px;
+    height: 110px;
+    border: 3.5px solid var(--ink-color);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    background: rgba(0,0,0,0.03);
+    transform: rotate(-2deg);
+    animation: text-wobble-soft 0.4s infinite steps(2) reverse;
+    position: relative;
+}
+
+.portrait-box::before {
+    content: '';
+    position: absolute;
+    width: 50px;
+    height: 60px;
+    border: 3px solid var(--ink-color);
+    border-radius: 50% 50% 10% 10% / 60% 60% 0% 0%;
+    border-bottom: none;
+    top: 25px;
+}
+.portrait-box::after {
+    content: 'o  o';
+    position: absolute;
+    font-size: 14px;
+    top: 45px;
+    letter-spacing: 12px;
+    font-weight: bold;
+    font-family: 'Indie Flower', cursive;
+}
+
+.dialogue-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.character-name {
+    font-family: 'Indie Flower', cursive;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    position: relative;
+    align-self: flex-start;
+}
+
+.character-name::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: -5%;
+    width: 110%;
+    height: 4px;
+    background: var(--ink-color);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    transform: rotate(-1.5deg);
+}
+
+.dialogue-text {
+    font-size: 1.8rem;
+    line-height: 1.6;
+    min-height: 80px;
+}
+
+.prompt-arrow {
+    position: absolute;
+    bottom: -5px;
+    right: 0;
+    font-family: 'Indie Flower', cursive;
+    font-size: 2.5rem;
+    color: var(--ink-highlight);
+    animation: blink 0.8s infinite step-end;
+    display: none;
+    transform: rotate(-5deg);
+}
+
+.prompt-arrow.visible {
+    display: block;
+}
+
+.hand-btn {
+    background: transparent;
+    border: 2.5px solid var(--ink-color);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+    padding: 8px 15px;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: var(--ink-color);
+    cursor: pointer;
+    transition: all 0.15s ease-out;
+    position: relative;
+}
+
+.hand-btn:hover {
+    color: var(--ink-highlight);
+    transform: scale(1.05) rotate(-1deg);
+    border-color: var(--ink-highlight);
+}
+
+.hand-btn:active {
+    transform: scale(0.95) rotate(1deg);
+    background-color: rgba(0,0,0,0.05);
+}
+
+.papyrus {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    pointer-events: none;
+}
+
+.papyrus .menu-item,
+.papyrus .hand-btn,
+.papyrus .modal-btn,
+.papyrus .dialogue-paper {
+    pointer-events: auto;
+}
+
+.papyrus .pp-at {
+    position: absolute;
+}
+
+.papyrus--cave {
+    --paper-bg: #0e0a1c;
+    --paper-lines: rgba(107, 82, 201, 0.35);
+    --ink-color: #ece6ff;
+    --ink-highlight: #b79cff;
+}
+
+.papyrus--cave .header-title {
+    text-shadow: 0 0 18px rgba(183, 156, 255, 0.35);
+}
+
+.papyrus .pp-left .header-title {
+    text-align: left;
+    width: auto;
+}
+
+.papyrus .pp-left .header-title::after {
+    left: 0;
+    width: 100%;
+}
+
+.papyrus .pp-left .menu-list {
+    align-items: flex-start;
+}
+
+.papyrus .pp-left .header-title {
+    margin-bottom: 28px;
+}
+
+.papyrus .pp-left .pp-tagline {
+    margin-bottom: 48px;
+}
+
+.papyrus .pp-left .menu-item {
+    padding-left: 0;
+    font-size: 2.8rem;
+}
+
+.papyrus .pp-tagline {
+    font-size: 2.3rem;
+    opacity: 0.75;
+    margin-bottom: 26px;
+}
+
+.papyrus .modal-paper p {
+    font-size: 1.5rem;
+    line-height: 1.3;
+}
+
+.papyrus .dialogue-paper.pp-caption {
+    min-height: 0;
+    padding: 14px 32px 18px 32px;
+    cursor: default;
+}
+
+.papyrus .dialogue-paper.pp-caption .dialogue-text {
+    min-height: 0;
+    font-size: 1.75rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.papyrus .pp-fade {
+    transition: opacity 0.35s;
+}
+
+@keyframes ink-wobble {
+    0% { translate: 0 0; rotate: 0deg; }
+    50% { translate: -1.5px 1.5px; rotate: -0.5deg; }
+    100% { translate: 1px -1px; rotate: 0.5deg; }
+}
+
+@keyframes ink-wobble-soft {
+    0% { translate: 0 0; rotate: 0deg; }
+    50% { translate: -1px 1px; rotate: -0.5deg; }
+    100% { translate: 0.5px -0.5px; rotate: 0.5deg; }
+}
+
+.menu-item::before {
+    animation: ink-wobble 0.25s infinite steps(2);
+}
+
+.hand-btn,
+.hand-btn:hover {
+    border-color: transparent;
+}
+
+.hand-btn::before {
+    content: '';
+    position: absolute;
+    inset: -2.5px;
+    border: 2.5px solid currentColor;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: ink-wobble-soft 0.3s infinite steps(2);
+}
+
+.hand-btn:nth-child(even)::before { animation-direction: reverse; animation-duration: 0.35s; }
+.hand-btn:hover::before { animation-play-state: paused; }
+

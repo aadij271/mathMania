@@ -1,0 +1,155 @@
+{
+	"id": "305c85c8-466e-4694-b9cc-3278956b8727",
+	"sceneType": "SCENE",
+	"settings": {
+		"exportClass": true,
+		"autoImport": true,
+		"preloadMethodName": "preload",
+		"createMethodName": "editorCreate",
+		"compilerOutputLanguage": "JAVASCRIPT",
+		"borderWidth": 2400,
+		"borderHeight": 1150,
+		"snapEnabled": true,
+		"snapWidth": 50,
+		"snapHeight": 50,
+		"superClassName": "Phaser.Scene"
+	},
+	"displayList": [
+		{
+			"prefabId": "73abf990-a070-4e92-8af8-176f9fa5d1da",
+			"id": "22c37ec7-d06f-4eff-b00e-01f2c6a6edad",
+			"label": "start",
+			"x": 150,
+			"y": 925,
+			"tag": "start",
+			"radius": 28
+		},
+		{
+			"prefabId": "0c1ed3f2-0d66-49d3-bb5b-1fa994dae805",
+			"id": "89c69c30-7a0e-4082-a113-1693ce01ff15",
+			"label": "gate",
+			"x": 2280,
+			"y": 220,
+			"tag": "gate"
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "1e8f4a96-39be-4310-a4cd-925f289e9cbc",
+			"label": "c0.path",
+			"x": 200,
+			"y": 1000,
+			"tag": "c0.path",
+			"fn": "c0",
+			"xFrom": -0.5,
+			"xTo": 4,
+			"radius": 28
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "85b16e2e-4a99-41d5-a4dd-6fc0273c599e",
+			"label": "c1.path",
+			"x": 200,
+			"y": 1000,
+			"tag": "c1.path",
+			"fn": "c1",
+			"xFrom": 4,
+			"xTo": 8,
+			"radius": 28
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "dd7989d0-96af-4c6d-b71b-686124194fa8",
+			"label": "c2.path",
+			"x": 200,
+			"y": 1000,
+			"tag": "c2.path",
+			"fn": "c2",
+			"xFrom": 8,
+			"xTo": 12,
+			"radius": 28
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "c897f5c1-017a-4be1-a0fd-67168d4eb2dc",
+			"label": "c3.path",
+			"x": 200,
+			"y": 1000,
+			"tag": "c3.path",
+			"fn": "c3",
+			"xFrom": 12,
+			"xTo": 16,
+			"radius": 28
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "deb24a7b-e8b3-4ed4-b1d2-9d91362bbc05",
+			"label": "c4.path",
+			"x": 200,
+			"y": 1000,
+			"tag": "c4.path",
+			"fn": "c4",
+			"xFrom": 16,
+			"xTo": 20,
+			"radius": 28
+		},
+		{
+			"prefabId": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+			"id": "7610025d-7f12-4690-9b85-4d589959e517",
+			"label": "exit",
+			"x": 200,
+			"y": 1000,
+			"tag": "exit",
+			"fn": "c4",
+			"xFrom": 20,
+			"xTo": 20.8,
+			"radius": 28
+		},
+		{
+			"prefabId": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+			"id": "9688836a-cd4b-43d0-a7ab-4272d16b67bc",
+			"label": "lantern0",
+			"x": 210,
+			"y": 895,
+			"tag": "lantern0"
+		},
+		{
+			"prefabId": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+			"id": "4d3edbbe-27e2-4644-ac14-20aa4885da55",
+			"label": "lantern1",
+			"x": 640,
+			"y": 716,
+			"tag": "lantern1"
+		},
+		{
+			"prefabId": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+			"id": "a240894e-ec47-4384-9645-35e50960d944",
+			"label": "lantern2",
+			"x": 1040,
+			"y": 476.55,
+			"tag": "lantern2"
+		},
+		{
+			"prefabId": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+			"id": "8cb4b0e5-4afd-40bf-91af-623db8c6d931",
+			"label": "lantern3",
+			"x": 1440,
+			"y": 340,
+			"tag": "lantern3"
+		},
+		{
+			"prefabId": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+			"id": "8faf1878-a9f0-4500-9e4c-c3d3e4a77cc8",
+			"label": "lantern4",
+			"x": 1840,
+			"y": 660,
+			"tag": "lantern4"
+		}
+	],
+	"plainObjects": [],
+	"meta": {
+		"app": "Phaser Editor 2D",
+		"url": "https://phasereditor2d.com",
+		"contentType": "phasereditor2d.core.scene.SceneContentType",
+		"version": 5
+	}
+}

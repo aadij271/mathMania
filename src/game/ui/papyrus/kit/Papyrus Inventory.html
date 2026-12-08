@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAPYRUS - Hand-Drawn Inventory</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Indie+Flower&display=swap');
+
+        :root {
+            --paper-bg: #fdfaf0;
+            --graph-line: rgba(160, 185, 200, 0.3);
+            --ink-color: #2c2c2c;
+            --ink-highlight: #d73a49;
+            --desk-color: #1a1a1a;
+            --post-it-bg: #fcf4a3; /* Yellowish scrap paper */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--desk-color);
+            background-image: radial-gradient(circle at center, #2a2a2a 0%, #111 100%);
+            height: 100vh;
+            font-family: 'Patrick Hand', cursive;
+            color: var(--ink-color);
+            cursor: crosshair;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- Hand-Drawn Wobble Animation (Text & Elements) --- */
+        @keyframes text-wobble {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-1px, 1px) rotate(-1deg); }
+            100% { transform: translate(0.5px, -0.5px) rotate(1deg); }
+        }
+
+        /* --- Paper Edge Boiling Animation --- */
+        @keyframes paper-boil {
+            0% { clip-path: polygon(1% 2%, 14% 1%, 29% 3%, 44% 0%, 59% 2%, 74% 1%, 89% 3%, 99% 2%, 98% 14%, 100% 29%, 97% 44%, 99% 59%, 100% 74%, 97% 89%, 98% 99%, 84% 98%, 71% 100%, 54% 98%, 41% 99%, 24% 97%, 11% 99%, 1% 98%, 2% 84%, 0% 71%, 1% 54%, 2% 41%, 0% 24%, 1% 11%); }
+            50% { clip-path: polygon(3% 0%, 16% 2%, 27% 1%, 46% 2%, 57% 1%, 76% 2%, 87% 1%, 97% 0%, 100% 16%, 99% 27%, 98% 46%, 100% 57%, 98% 76%, 100% 87%, 100% 100%, 86% 99%, 73% 97%, 56% 99%, 43% 98%, 26% 99%, 13% 97%, 3% 100%, 0% 86%, 1% 73%, 2% 56%, 0% 43%, 1% 26%, 3% 13%); }
+            100% { clip-path: polygon(2% 1%, 15% 0%, 28% 2%, 45% 0%, 58% 3%, 75% 0%, 88% 2%, 98% 1%, 100% 15%, 98% 28%, 100% 45%, 97% 58%, 100% 75%, 98% 88%, 99% 98%, 85% 100%, 72% 98%, 55% 100%, 42% 97%, 25% 100%, 12% 98%, 2% 99%, 0% 85%, 2% 72%, 0% 55%, 3% 42%, 0% 25%, 2% 12%); }
+        }
+
+        /* --- Inventory Modal Overlay --- */
+        .inventory-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .inventory-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* --- Main Inventory Window (Graph Paper) --- */
+        .inventory-window {
+            background-color: var(--paper-bg);
+            /* Graph Paper Texture */
+            background-image: 
+                linear-gradient(var(--graph-line) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, var(--graph-line) 1.5px, transparent 1.5px);
+            background-size: 25px 25px;
+            width: 700px;
+            max-width: 95%;
+            padding: 40px;
+            display: flex;
+            gap: 40px;
+            position: relative;
+            filter: drop-shadow(8px 12px 10px rgba(0, 0, 0, 0.6));
+            animation: paper-boil 0.4s infinite steps(3);
+            transform: scale(0.95) rotate(-1deg);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .inventory-overlay.active .inventory-window {
+            transform: scale(1) rotate(0deg);
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-family: 'Indie Flower', cursive;
+            font-size: 2rem;
+            color: var(--ink-color);
+            cursor: pointer;
+            animation: text-wobble 0.2s infinite steps(2);
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .close-btn:hover {
+            color: var(--ink-highlight);
+            animation-play-state: paused;
+        }
+
+        /* --- Left Side: 4x4 Grid --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            grid-template-rows: repeat(4, 60px);
+            gap: 15px;
+            padding: 10px;
+        }
+
+        .slot {
+            width: 60px;
+            height: 60px;
+            border: 2.5px solid var(--ink-color);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; /* Hand-drawn box */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s;
+        }
+
+        /* Slight jitter for slots to feel organic */
+        .slot:nth-child(even) { transform: rotate(1.5deg); }
+        .slot:nth-child(odd) { transform: rotate(-1deg); }
+
+        .slot:hover {
+            transform: scale(1.1) rotate(0deg);
+            color: var(--ink-color);
+        }
+
+        /* Rough Red Circle Hover Effect (from Main Menu) */
+        .slot::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 130%; height: 130%;
+            border: 3px solid var(--ink-highlight);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            transform: translate(-50%, -50%) scale(0.8) rotate(5deg);
+            opacity: 0;
+            transition: all 0.15s ease-out;
+            pointer-events: none;
+        }
+
+        .slot:hover::before {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(-2deg);
+        }
+
+        .slot.selected::before {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(2deg);
+            border-color: var(--ink-color); /* Selected item gets black circle instead of red */
+        }
+
+        /* --- Right Side: Item Details Scrap --- */
+        .details-scrap-wrapper {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Piece of Tape holding the scrap */
+        .tape {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            width: 60px;
+            height: 25px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0,0,0,0.1);
+            transform: translateX(-50%) rotate(-4deg);
+            z-index: 10;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .details-scrap {
+            background-color: var(--post-it-bg);
+            width: 100%;
+            height: 90%;
+            padding: 30px 20px;
+            box-shadow: 2px 4px 6px rgba(0,0,0,0.2);
+            /* Different boil animation for the post-it shape */
+            clip-path: polygon(2% 1%, 98% 3%, 100% 98%, 1% 99%);
+            animation: text-wobble 0.3s infinite steps(2);
+            transform: rotate(2deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Jiggle animation triggered when clicking a new item */
+        @keyframes scrap-jiggle {
+            0% { transform: rotate(2deg) scale(1); }
+            25% { transform: rotate(-1deg) scale(1.02); }
+            50% { transform: rotate(4deg) scale(0.98); }
+            75% { transform: rotate(0deg) scale(1.01); }
+            100% { transform: rotate(2deg) scale(1); }
+        }
+
+        .details-scrap.jiggle {
+            animation: scrap-jiggle 0.3s ease-out;
+        }
+
+        .detail-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: text-wobble 0.25s infinite steps(2) reverse;
+        }
+
+        .detail-name {
+            font-family: 'Indie Flower', cursive;
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        /* Underline for the title */
+        .detail-name::after {
+            content: '';
+            position: absolute;
+            bottom: 0px; left: 10%; width: 80%; height: 3px;
+            background: var(--ink-color);
+            border-radius: 50%;
+            transform: rotate(-1deg);
+        }
+
+        .detail-desc {
+            font-size: 1.3rem;
+            line-height: 1.4;
+            color: #444;
+        }
+
+        /* Placeholder text when nothing is selected */
+        .empty-text {
+            color: #777;
+            font-style: italic;
+            margin-top: 50px;
+            font-size: 1.5rem;
+        }
+
+        /* --- Splatters --- */
+        .ink-splatter {
+            position: absolute;
+            background-color: var(--ink-color);
+            border-radius: 50%;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Button to open inventory */
+        .demo-btn {
+            background: var(--paper-bg);
+            border: 2px solid var(--ink-color);
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+            padding: 10px 20px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.5rem;
+            color: var(--ink-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+            animation: text-wobble 0.4s infinite steps(2);
+        }
+        .demo-btn:hover {
+            background: var(--ink-color);
+            color: var(--paper-bg);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Demo Trigger Button -->
+    <button class="demo-btn" id="open-inv-btn">Open Bag</button>
+
+    <!-- Inventory Modal -->
+    <div class="inventory-overlay" id="inventory-modal">
+        <div class="inventory-window">
+            
+            <!-- Graph Paper decorative splatters -->
+            <div class="ink-splatter" style="width: 4px; height: 5px; top: 20px; left: 30px;"></div>
+            <div class="ink-splatter" style="width: 2px; height: 3px; top: 28px; left: 38px;"></div>
+            <div class="ink-splatter" style="width: 6px; height: 4px; bottom: 15px; left: 250px;"></div>
+
+            <!-- Close Button -->
+            <div class="close-btn" id="close-btn">X</div>
+
+            <!-- Left: Grid -->
+            <div class="grid-container" id="grid">
+                <!-- Slots injected via JS -->
+            </div>
+
+            <!-- Right: Details Scrap -->
+            <div class="details-scrap-wrapper">
+                <div class="tape"></div>
+                <div class="details-scrap" id="details-scrap">
+                    <div class="empty-text">Select an item...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const gridContainer = document.getElementById('grid');
+            const detailsScrap = document.getElementById('details-scrap');
+            const inventoryModal = document.getElementById('inventory-modal');
+            const openBtn = document.getElementById('open-inv-btn');
+            const closeBtn = document.getElementById('close-btn');
+
+            // Sample Item Data
+            const items = [
+                { id: 1, icon: '⚔', name: 'Rusty Sword', desc: 'A bit dull and chipped, but it still pokes holes in things well enough.' },
+                { id: 2, icon: '🛡', name: 'Wooden Shield', desc: 'Splintered oak bound with iron. Smells like old sweat and pine.' },
+                { id: 3, icon: '🧪', name: 'Red Potion', desc: 'A strange bubbling liquid. Tastes like cherries and iron.' },
+                { id: 4, icon: '📜', name: 'Torn Map', desc: 'Half of a map leading somewhere. The other half was probably eaten.' },
+                { id: 5, icon: '🗝', name: 'Skeleton Key', desc: 'Cold to the touch. It whispers slightly when you hold it up to your ear.' },
+                { id: 6, icon: '🍖', name: 'Mystery Meat', desc: 'Looks cooked? Better save this for a real emergency.' }
+            ];
+
+            const totalSlots = 16;
+            let selectedSlotIndex = null;
+
+            // Generate the Grid
+            for (let i = 0; i < totalSlots; i++) {
+                const slot = document.createElement('div');
+                slot.classList.add('slot');
+                
+                // If we have an item for this slot, render it
+                if (items[i]) {
+                    slot.innerText = items[i].icon;
+                    slot.dataset.index = i; // Store index for lookup
+                    
+                    slot.addEventListener('click', () => {
+                        selectItem(i, slot);
+                    });
+                }
+                
+                gridContainer.appendChild(slot);
+            }
+
+            // Handle Item Selection
+            function selectItem(index, slotElement) {
+                const item = items[index];
+                if (!item) return;
+
+                // Remove selected class from all slots
+                document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+                // Add to clicked slot
+                slotElement.classList.add('selected');
+
+                // Update details panel HTML
+                detailsScrap.innerHTML = `
+                    <div class="detail-icon">${item.icon}</div>
+                    <div class="detail-name">${item.name}</div>
+                    <div class="detail-desc">${item.desc}</div>
+                `;
+
+                // Trigger Jiggle Animation on the scrap paper
+                detailsScrap.classList.remove('jiggle');
+                // Force reflow
+                void detailsScrap.offsetWidth;
+                detailsScrap.classList.add('jiggle');
+            }
+
+            // Modal Controls
+            openBtn.addEventListener('click', () => {
+                inventoryModal.classList.add('active');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                inventoryModal.classList.remove('active');
+            });
+
+            // Close when clicking outside the window
+            inventoryModal.addEventListener('click', (e) => {
+                if (e.target === inventoryModal) {
+                    inventoryModal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

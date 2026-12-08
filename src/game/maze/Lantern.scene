@@ -1,0 +1,47 @@
+{
+	"id": "f63b22d1-ed32-4d91-a87c-aafda1923e25",
+	"sceneType": "PREFAB",
+	"settings": {
+		"exportClass": true,
+		"autoImport": true,
+		"preloadMethodName": "preload",
+		"createMethodName": "editorCreate",
+		"compilerOutputLanguage": "JAVASCRIPT",
+		"borderWidth": 200,
+		"borderHeight": 200,
+		"superClassName": "Phaser.GameObjects.Container"
+	},
+	"displayList": [
+		{
+			"type": "Rectangle",
+			"id": "37a710c6-fb37-4de8-97aa-02390b520f60",
+			"label": "shape",
+			"x": 0,
+			"y": 0,
+			"width": 16,
+			"height": 22,
+			"isFilled": true,
+			"fillColor": 15778620,
+			"fillAlpha": 0.6
+		}
+	],
+	"plainObjects": [],
+	"prefabProperties": [
+		{
+			"name": "tag",
+			"label": "tag",
+			"tooltip": "",
+			"defValue": "",
+			"customDefinition": false,
+			"type": {
+				"id": "string"
+			}
+		}
+	],
+	"meta": {
+		"app": "Phaser Editor 2D",
+		"url": "https://phasereditor2d.com",
+		"contentType": "phasereditor2d.core.scene.SceneContentType",
+		"version": 5
+	}
+}

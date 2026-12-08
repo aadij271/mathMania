@@ -1,8 +1,3 @@
-// Textured "real sheet of paper" graph background.
-// Saved for use in a specific level. Usage inside a scene's create():
-//   import { addPaperBackground } from '../backgrounds/paperTexture';
-//   addPaperBackground(this);
-
 export function addPaperBackground (scene)
 {
     const width = scene.scale.width;
@@ -20,11 +15,9 @@ function createPaperTexture (scene, width, height)
     const texture = scene.textures.createCanvas('paper', width, height);
     const ctx = texture.getContext();
 
-    // Solid paper base color
     ctx.fillStyle = '#f4efe1';
     ctx.fillRect(0, 0, width, height);
 
-    // Fine grain speckle
     const img = ctx.getImageData(0, 0, width, height);
     const d = img.data;
     for (let i = 0; i < d.length; i += 4)
@@ -36,7 +29,6 @@ function createPaperTexture (scene, width, height)
     }
     ctx.putImageData(img, 0, 0);
 
-    // Paper fibers
     ctx.lineWidth = 0.9;
     for (let i = 0; i < 900; i++)
     {
@@ -56,7 +48,6 @@ function createPaperTexture (scene, width, height)
         ctx.stroke();
     }
 
-    // Printed grid: faded ink, slightly uneven strength and a tiny wobble
     const drawLine = (x1, y1, x2, y2, baseAlpha, lineWidth) =>
     {
         const segments = 24;

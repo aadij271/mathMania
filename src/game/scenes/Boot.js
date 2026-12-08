@@ -7,18 +7,10 @@ export class Boot extends Scene
         super('Boot');
     }
 
-    preload ()
-    {
-        //  The Boot Scene is typically used to load in any assets you require for your Preloader, such as a game logo or background.
-        //  The smaller the file size of the assets, the better, as the Boot Scene itself has no preloader.
-
-        this.load.image('background', 'assets/bg.png');
-    }
-
     create ()
     {
         // Wait for the hand-drawn fonts so text doesn't render in a fallback face first.
-        const faces = [ '400 72px "Patrick Hand"', '400 26px "Patrick Hand"' ];
+        const faces = [ '400 72px "Patrick Hand"', '400 26px "Patrick Hand"', '400 72px "Patrick Hand SC"', '400 30px "Patrick Hand SC"', '400 72px "Indie Flower"' ];
         const fontsReady = (document.fonts && document.fonts.load)
             ? Promise.all(faces.map((f) => document.fonts.load(f)))
             : Promise.resolve();
@@ -26,6 +18,13 @@ export class Boot extends Scene
 
         Promise.race([ fontsReady, timeout ])
             .catch(() => {})
-            .then(() => this.scene.start('Launch'));
+            .then(() => this.scene.start(this.startScene()));
+    }
+
+    // Dev shortcut: ?scene=Playground (or any scene key) opens that scene directly
+    startScene ()
+    {
+        const wanted = new URLSearchParams(window.location.search).get('scene');
+        return wanted && this.scene.get(wanted) ? wanted : 'Launch';
     }
 }

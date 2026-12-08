@@ -1,22 +1,21 @@
+import { Boot } from './scenes/Boot';
 import { Launch } from './scenes/Launch';
 import { CalculusCaverns } from './scenes/CalculusCaverns';
 import { Playground } from './scenes/Playground';
 import { StoryMap } from './scenes/StoryMap';
-import { Boot } from './scenes/Boot';
-import { Game as MainGame } from './scenes/Game';
-import { GameOver } from './scenes/GameOver';
-import { MainMenu } from './scenes/MainMenu';
-import { Preloader } from './scenes/Preloader';
+import { Prologue } from './scenes/Prologue';
+import LimitLabyrinth1 from './scenes/LimitLabyrinth1';
+import { LimitLabyrinthGaps } from './scenes/LimitLabyrinthGaps';
 import { AUTO, Game, Scale } from 'phaser';
 
-//  Find out more information about the Game Config at:
-//  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config = {
     type: AUTO,
     width: 1280,
     height: 720,
     parent: 'game-container',
-    backgroundColor: '#000000',
+    // The PAPYRUS UI kit is HTML/CSS; Phaser's DOM container lays it over the canvas and scales it with the game
+    dom: { createContainer: true },
+    backgroundColor: '#1c1816',
     physics: {
         default: 'arcade',
         arcade: { gravity: { y: 1200 }, debug: false }
@@ -31,10 +30,9 @@ const config = {
         CalculusCaverns,
         Playground,
         StoryMap,
-        Preloader,
-        MainMenu,
-        MainGame,
-        GameOver
+        Prologue,
+        LimitLabyrinth1,
+        LimitLabyrinthGaps
     ]
 };
 

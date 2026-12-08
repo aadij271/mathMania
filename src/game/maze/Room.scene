@@ -1,0 +1,57 @@
+{
+	"id": "73abf990-a070-4e92-8af8-176f9fa5d1da",
+	"sceneType": "PREFAB",
+	"settings": {
+		"exportClass": true,
+		"autoImport": true,
+		"preloadMethodName": "preload",
+		"createMethodName": "editorCreate",
+		"compilerOutputLanguage": "JAVASCRIPT",
+		"borderWidth": 200,
+		"borderHeight": 200,
+		"superClassName": "Phaser.GameObjects.Container"
+	},
+	"displayList": [
+		{
+			"type": "Ellipse",
+			"id": "8b93e8ac-4642-4c47-a40b-0be81015c6b1",
+			"label": "shape",
+			"x": 0,
+			"y": 0,
+			"width": 120,
+			"height": 120,
+			"isFilled": true,
+			"fillColor": 3418458,
+			"fillAlpha": 0.6
+		}
+	],
+	"plainObjects": [],
+	"prefabProperties": [
+		{
+			"name": "tag",
+			"label": "tag",
+			"tooltip": "",
+			"defValue": "",
+			"customDefinition": false,
+			"type": {
+				"id": "string"
+			}
+		},
+		{
+			"name": "radius",
+			"label": "radius",
+			"tooltip": "",
+			"defValue": "60",
+			"customDefinition": false,
+			"type": {
+				"id": "number"
+			}
+		}
+	],
+	"meta": {
+		"app": "Phaser Editor 2D",
+		"url": "https://phasereditor2d.com",
+		"contentType": "phasereditor2d.core.scene.SceneContentType",
+		"version": 5
+	}
+}

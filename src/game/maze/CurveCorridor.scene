@@ -1,0 +1,107 @@
+{
+	"id": "c8e51ce6-afe3-4a04-a56a-073d0b57447c",
+	"sceneType": "PREFAB",
+	"settings": {
+		"exportClass": true,
+		"autoImport": true,
+		"preloadMethodName": "preload",
+		"createMethodName": "editorCreate",
+		"compilerOutputLanguage": "JAVASCRIPT",
+		"borderWidth": 200,
+		"borderHeight": 200,
+		"superClassName": "Phaser.GameObjects.Container"
+	},
+	"displayList": [
+		{
+			"type": "Rectangle",
+			"id": "4cdf5255-0dbc-4043-8c78-aa5be21b8702",
+			"label": "shape",
+			"x": 0,
+			"y": 0,
+			"width": 24,
+			"height": 24,
+			"isFilled": true,
+			"fillColor": 15778620,
+			"fillAlpha": 0.6
+		}
+	],
+	"plainObjects": [],
+	"prefabProperties": [
+		{
+			"name": "tag",
+			"label": "tag",
+			"tooltip": "",
+			"defValue": "",
+			"customDefinition": false,
+			"type": {
+				"id": "string"
+			}
+		},
+		{
+			"name": "fn",
+			"label": "fn",
+			"tooltip": "",
+			"defValue": "",
+			"customDefinition": false,
+			"type": {
+				"id": "string"
+			}
+		},
+		{
+			"name": "xFrom",
+			"label": "xFrom",
+			"tooltip": "",
+			"defValue": "0",
+			"customDefinition": false,
+			"type": {
+				"id": "number"
+			}
+		},
+		{
+			"name": "xTo",
+			"label": "xTo",
+			"tooltip": "",
+			"defValue": "1",
+			"customDefinition": false,
+			"type": {
+				"id": "number"
+			}
+		},
+		{
+			"name": "start",
+			"label": "start",
+			"tooltip": "",
+			"defValue": "",
+			"customDefinition": false,
+			"type": {
+				"id": "string"
+			}
+		},
+		{
+			"name": "radius",
+			"label": "radius",
+			"tooltip": "",
+			"defValue": "28",
+			"customDefinition": false,
+			"type": {
+				"id": "number"
+			}
+		},
+		{
+			"name": "open",
+			"label": "open",
+			"tooltip": "",
+			"defValue": "true",
+			"customDefinition": false,
+			"type": {
+				"id": "boolean"
+			}
+		}
+	],
+	"meta": {
+		"app": "Phaser Editor 2D",
+		"url": "https://phasereditor2d.com",
+		"contentType": "phasereditor2d.core.scene.SceneContentType",
+		"version": 5
+	}
+}

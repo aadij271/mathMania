@@ -1,8 +1,8 @@
 import { Scene } from 'phaser';
-import { hex, deg, makePaperTexture, bezierPoints, strokeLines, strokeDashed } from '../ui/sketch';
+import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, strokeDashed, seeded, wobblyRectPoints,
+    boil, penRect, DESK, HAND, TITLE, PAPYRUS } from '../ui/sketch';
+import { papyrusLayer, sketchModal } from '../ui/papyrus/papyrus';
 
-// Subject-select load screen. Only Calculus is open for the MVP.
-// Drawn like a page of graph paper: graphite ink, one red pencil, nothing else.
 const SUBJECTS = [
     { name: 'Algebra I', icon: 'line', tilt: -0.8, hl: '#dff2e3', hlEdge: '#a9d6b5' },
     { name: 'Geometry', icon: 'triangle', tilt: 0.7, hl: '#ffe6cf', hlEdge: '#f2c49c' },
@@ -12,59 +12,10 @@ const SUBJECTS = [
     { name: 'Coming\nSoon', icon: 'plus', tilt: -0.8, hl: '#eceeef', hlEdge: '#c9ced3', placeholder: true }
 ];
 
-const INK = '#2b2b2b';
-const RED = '#c8402f';
-const GREY = '#8a8a84';
-const HAND = '"Patrick Hand", cursive';
-const BODY = '"Patrick Hand", cursive';
-
-// Small seeded random so the "hand-drawn" wobble is the same every visit.
-function seeded (seed)
-{
-    let a = seed;
-    return () =>
-    {
-        a |= 0; a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
-
-// A rectangle drawn by hand: wobbly edges, corners that miss a little, and a
-// closing stroke that overshoots where it started.
-function wobblyRectPoints (x, y, w, h, rnd, j = 1.6)
-{
-    const off = (m) => (rnd() - 0.5) * 2 * m;
-    const c = [
-        { x: x + off(2.5), y: y + off(2.5) },
-        { x: x + w + off(2.5), y: y + off(2.5) },
-        { x: x + w + off(2.5), y: y + h + off(2.5) },
-        { x: x + off(2.5), y: y + h + off(2.5) }
-    ];
-    const pts = [ c[0] ];
-
-    for (let i = 0; i < 4; i++)
-    {
-        const p = c[i];
-        const q = c[(i + 1) % 4];
-        const len = Math.hypot(q.x - p.x, q.y - p.y);
-        const n = Math.max(2, Math.ceil(len / 34));
-        const nx = -(q.y - p.y) / len;
-        const ny = (q.x - p.x) / len;
-        for (let k = 1; k <= n; k++)
-        {
-            const t = k / n;
-            const w2 = k === n ? 0 : off(j);
-            pts.push({ x: p.x + (q.x - p.x) * t + nx * w2, y: p.y + (q.y - p.y) * t + ny * w2 });
-        }
-    }
-
-    // Overshoot past the start corner along the first edge
-    const d = Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y);
-    pts.push({ x: c[0].x + (c[1].x - c[0].x) / d * 9, y: c[0].y + (c[1].y - c[0].y) / d * 9 + off(1) });
-    return pts;
-}
+const INK = PAPYRUS.ink;
+const RED = PAPYRUS.red;
+const GREY = PAPYRUS.pencil;
+const BODY = HAND;
 
 export class Launch extends Scene
 {
@@ -75,34 +26,42 @@ export class Launch extends Scene
 
     create ()
     {
+        // Scene objects are reused on scene.start, so reset state left from last visit
+        this.leaving = false;
         this.cameras.main.fadeIn(300, 0, 0, 0);
+        this.cameras.main.setBackgroundColor(DESK);
         this.rnd = seeded(11);
 
-        makePaperTexture(this, 'paper-select', { bg: '#f7f6ef', minor: '#d9dfdf', major: '#b6c2c6' });
-        this.add.image(0, 0, 'paper-select').setOrigin(0, 0);
+        const sheet = makeSheetTexture(this, 'paper-select', { bg: PAPYRUS.paper, minor: PAPYRUS.minor, major: PAPYRUS.major });
+        this.add.image(0, 0, sheet.key).setOrigin(0, 0);
 
-        // Notebook margin and binder holes
-        this.add.rectangle(120, 0, 2, 720, hex(RED), 0.75).setOrigin(0, 0);
+        this.add.rectangle(120, 20, 2, 680, hex(PAPYRUS.margin), 1).setOrigin(0, 0);
         [150, 349, 548].forEach((y) =>
         {
-            this.add.circle(63, y + 11, 11, hex('#e2e1da')).setStrokeStyle(1.5, hex('#9a9a92'));
+            this.add.circle(63, y + 11, 11, hex(DESK)).setStrokeStyle(1.5, hex('#b9b3a6'));
         });
+        this.add.circle(40, 44, 2.5, hex(GREY));
+        this.add.circle(1240, 676, 2.5, hex(GREY));
 
-        // Heading
-        this.add.text(168, 40, 'Choose Your Quest', {
-            fontFamily: HAND, fontSize: '72px', fontStyle: 'bold', color: INK
-        }).setRotation(deg(-0.8));
+        this.ui = papyrusLayer(this);
+        const heading = document.createElement('h1');
+        heading.className = 'header-title pp-at';
+        heading.textContent = 'Choose Your Quest';
+        Object.assign(heading.style, { left: '168px', top: '30px', width: 'auto', textAlign: 'left', marginBottom: '0' });
+        this.ui.add(heading);
 
-        this.drawUnderline(168, 116);
+        this.note = sketchModal(this.ui, {
+            title: 'Roses are Red, Violets are Blue,',
+            body: "This isn't quite done yet,\nNow go and shoo",
+            button: 'Close'
+        });
 
         this.add.text(168, 140, 'Choose wisely, it may be the difference between life and death', {
             fontFamily: BODY, fontSize: '26px', color: '#4e4e49', wordWrap: { width: 900 }
         });
 
-        // Highlight for the selected card (drawn behind the cards)
         this.focusRing = this.add.graphics();
 
-        // 3 x 2 grid of subject cards
         const left = 168, top = 222, gridW = 1048, gridH = 440, colGap = 26, rowGap = 28;
         const cardW = (gridW - colGap * 2) / 3;
         const cardH = (gridH - rowGap) / 2;
@@ -118,7 +77,6 @@ export class Launch extends Scene
 
         this.cards.forEach((c, i) => { c.meta.index = i; });
 
-        // Footer
         this.add.text(168, 676, '[text here]', {
             fontFamily: BODY, fontSize: '20px', color: GREY
         });
@@ -126,7 +84,6 @@ export class Launch extends Scene
             fontFamily: BODY, fontSize: '20px', color: GREY
         }).setOrigin(1, 0);
 
-        // Keyboard focus
         this.focus = 4;
         this.drawFocus();
 
@@ -135,32 +92,8 @@ export class Launch extends Scene
         keys.on('keydown-RIGHT', () => this.moveFocus(1, 0));
         keys.on('keydown-UP', () => this.moveFocus(0, -1));
         keys.on('keydown-DOWN', () => this.moveFocus(0, 1));
-        keys.on('keydown-ENTER', () => (this.note ? this.closeNote() : this.openCard(this.cards[this.focus])));
-        keys.on('keydown-ESC', () => this.closeNote());
-    }
-
-    drawUnderline (x, y)
-    {
-        const rnd = seeded(5);
-        const stroke = (y0, y1, wobble) => bezierPoints([4, y0], [[80, y0 - 8 + wobble, 160, y0 + 4, 240, y0 - 2], [300, y0 - 7, 380, y1, 470, y1 - 4]], 30,
-            (p) => ({ x: x + p.x, y: y + p.y + (rnd() - 0.5) * 1.6 }));
-        const passes = [ stroke(12, 10, 0), stroke(20, 17, 5) ];
-        const g = this.add.graphics();
-        const state = { t: 0 };
-
-        this.tweens.add({
-            targets: state, t: 1, duration: 1400, delay: 200, ease: 'Quad.easeOut',
-            onUpdate: () =>
-            {
-                g.clear();
-                g.lineStyle(3, hex(GREY), 0.9);
-                passes.forEach((pts) =>
-                {
-                    const n = Math.max(2, Math.round(pts.length * state.t));
-                    strokeLines(g, pts.slice(0, n));
-                });
-            }
-        });
+        keys.on('keydown-ENTER', () => (this.note.isOpen() ? this.note.close() : this.openCard(this.cards[this.focus])));
+        keys.on('keydown-ESC', () => this.note.close());
     }
 
     makeCard (s, cx, cy, w, h)
@@ -174,7 +107,6 @@ export class Launch extends Scene
         let shadow = null;
         if (!s.placeholder)
         {
-            // A second, fainter pass of pencil offset from the first
             shadow = this.add.graphics();
             shadow.lineStyle(2, hex(GREY), 0.55);
             strokeLines(shadow, wobblyRectPoints(-w / 2, -h / 2, w, h, this.rnd, 1.8));
@@ -183,39 +115,36 @@ export class Launch extends Scene
         }
 
         const body = this.add.graphics();
-        body.lineStyle(2.5, hex(lineColor), 1);
-        if (s.placeholder)
+        const seed = 100 + SUBJECTS.indexOf(s);
+        boil(this, body, (g, rnd) =>
         {
-            strokeDashed(body, wobblyRectPoints(-w / 2, -h / 2, w, h, this.rnd), 10, 8);
-        }
-        else
-        {
-            strokeLines(body, wobblyRectPoints(-w / 2, -h / 2, w, h, this.rnd));
-            body.lineStyle(1.5, hex(INK), 0.6);
-            strokeLines(body, wobblyRectPoints(-w / 2, -h / 2, w, h, this.rnd, 2.2));
+            if (s.placeholder)
+            {
+                g.lineStyle(2.2, hex(lineColor), 1);
+                strokeDashed(g, wobblyRectPoints(-w / 2, -h / 2, w, h, rnd), 10, 8);
+                return;
+            }
+            penRect(g, -w / 2, -h / 2, w, h, rnd, INK);
 
-            // Pencil shading in the bottom-right corner
-            body.lineStyle(1.5, hex(GREY), 0.7);
+            g.lineStyle(1.5, hex(INK), 0.45);
             for (let i = 0; i < 6; i++)
             {
                 const o = 14 + i * 9;
-                body.lineBetween(w / 2 - o + (this.rnd() - 0.5) * 2, h / 2 - 8, w / 2 - 8, h / 2 - o + (this.rnd() - 0.5) * 2);
+                g.lineBetween(w / 2 - o + (rnd() - 0.5) * 2, h / 2 - 8, w / 2 - 8, h / 2 - o + (rnd() - 0.5) * 2);
             }
-        }
+        }, { seed });
         card.add(body);
 
-        // Icon
         const iconX = -w / 2 + 22;
         const icon = this.add.graphics();
         const star = this.drawIcon(icon, s.icon, iconX, -30, 60 / 72, s.placeholder ? GREY : INK);
         card.add(icon);
         if (star) { card.add(star); }
 
-        // Text column
         const textX = -w / 2 + 102;
 
         const name = this.add.text(textX, 0, s.name, {
-            fontFamily: HAND, fontStyle: 'bold', fontSize: s.placeholder ? '30px' : '33px', color: s.placeholder ? GREY : INK
+            fontFamily: TITLE, fontSize: s.placeholder ? '30px' : '34px', color: s.placeholder ? GREY : INK, lineSpacing: -4
         });
 
         name.setY(-name.height / 2);
@@ -227,7 +156,7 @@ export class Launch extends Scene
         card.setInteractive({ useHandCursor: true });
         card.on('pointerdown', () =>
         {
-            if (this.note || this.leaving) { return; }
+            if (this.note.isOpen() || this.leaving) { return; }
             this.focus = card.meta.index;
             this.drawFocus();
             this.openCard(card);
@@ -239,52 +168,16 @@ export class Launch extends Scene
     openCard (card)
     {
         const s = card.meta.s;
-        if (this.leaving || this.note) { return; }
-        if (!s.open) { this.showNote(); return; }
+        if (this.leaving || this.note.isOpen()) { return; }
+        if (!s.open) { this.note.open(); return; }
         this.leaving = true;
         this.cameras.main.fadeOut(250, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(s.scene));
     }
 
-    showNote ()
-    {
-        const cx = 640, cy = 360, w = 620, h = 400;
-        const rnd = seeded(77);
-        const layer = this.add.container(0, 0).setDepth(20);
-
-        const dim = this.add.rectangle(0, 0, 1280, 720, 0x000000, 0.3).setOrigin(0, 0);
-        dim.setInteractive();
-        dim.on('pointerdown', () => this.closeNote());
-
-        const page = this.add.container(cx, cy).setRotation(deg(1.2));
-        const pts = wobblyRectPoints(-w / 2, -h / 2, w, h, rnd, 2);
-        const paper = this.add.graphics();
-        paper.fillStyle(hex('#fdfcf6'), 1);
-        paper.fillPoints(pts.slice(0, -1), true);
-        paper.lineStyle(3, hex(INK), 1);
-        strokeLines(paper, pts);
-        const text = this.add.text(0, 0, "Roses are Red\nViolets are Blue,\nThis isn't quite done yet,\nNow go and shoo", {
-            fontFamily: HAND, fontSize: '48px', color: INK, align: 'center', lineSpacing: 10
-        }).setOrigin(0.5);
-        page.add([ paper, text ]);
-
-        layer.add([ dim, page ]);
-        layer.setAlpha(0);
-        this.tweens.add({ targets: layer, alpha: 1, duration: 150 });
-        this.note = layer;
-    }
-
-    closeNote ()
-    {
-        if (!this.note) { return; }
-        const layer = this.note;
-        this.note = null;
-        this.tweens.add({ targets: layer, alpha: 0, duration: 120, onComplete: () => layer.destroy() });
-    }
-
     moveFocus (dx, dy)
     {
-        if (this.note || this.leaving) { return; }
+        if (this.note.isOpen() || this.leaving) { return; }
         const col = this.focus % 3;
         const row = Math.floor(this.focus / 3);
         const nc = Math.min(2, Math.max(0, col + dx));
@@ -298,17 +191,19 @@ export class Launch extends Scene
         const card = this.cards[this.focus];
         const m = card.meta;
         const g = this.focusRing;
-        const pts = wobblyRectPoints(-m.w / 2 - 12, -m.h / 2 - 12, m.w + 24, m.h + 24, seeded(40 + this.focus), 2);
-        g.clear();
         g.setPosition(m.baseX, m.baseY);
         g.setRotation(deg(m.s.tilt));
-        g.fillStyle(hex(m.s.hl), 1);
-        g.fillPoints(pts.slice(0, -1), true);
-        g.lineStyle(3, hex(m.s.hlEdge), 1);
-        strokeLines(g, pts);
+        if (this.focusBoil && this.focusBoil.event) { this.focusBoil.event.remove(); }
+        this.focusBoil = boil(this, g, (gg, rnd) =>
+        {
+            const pts = wobblyRectPoints(-m.w / 2 - 12, -m.h / 2 - 12, m.w + 24, m.h + 24, rnd, 2);
+            gg.fillStyle(hex(m.s.hl), 1);
+            gg.fillPoints(pts.slice(0, -1), true);
+            gg.lineStyle(3, hex(m.s.hlEdge), 1);
+            strokeLines(gg, pts);
+        }, { seed: 40 + this.focus });
     }
 
-    // Draws a small subject sketch in 72x72 design units. Returns a twinkle star for Calculus.
     drawIcon (g, type, ox, oy, s, ink)
     {
         const P = (x, y) => ({ x: ox + x * s, y: oy + y * s });
