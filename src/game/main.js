@@ -1,3 +1,7 @@
+// Game configuration: canvas size (1280x720), scaling, arcade physics and the DOM layer.
+// Registers every scene in the order Phaser should know about them.
+// Exports StartGame(parent), which src/main.js calls to create the game.
+
 import { Boot } from './scenes/Boot';
 import { Launch } from './scenes/Launch';
 import { CalculusCaverns } from './scenes/CalculusCaverns';

@@ -1,3 +1,7 @@
+// The story map: a winding trail of level circles across the cave floor, grouped by section.
+// GROUPS at the top sets how many levels each section has and which scene each one opens.
+// Scrolls with the arrow keys, mouse wheel or dragging; Enter or a click opens a level.
+
 import { Scene } from 'phaser';
 import { hex, deg, makeSheetTexture, strokeLines, strokeDashed, seeded, wobblyCircle, boil, fadeTo, W, H, DESK, TITLE } from '../ui/sketch';
 import { papyrusLayer, handButton } from '../ui/papyrus/papyrus';

@@ -1,3 +1,7 @@
+// Draws the Limit Labyrinth from above onto canvas textures: dark rock, stone walls,
+// a flagstone floor that doubles as the coordinate plane, the graph inked down each
+// corridor, the dark bands that hide the path, and lanterns set in the walls.
+
 import { hex, seeded, HAND } from '../ui/sketch';
 import { C } from '../ui/labyrinth';
 import { nearestOnSeg } from '../world/plane.js';

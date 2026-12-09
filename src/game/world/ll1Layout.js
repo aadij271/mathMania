@@ -1,3 +1,7 @@
+// The data behind Limit Labyrinth I: the five functions, each chamber's puzzle,
+// the start and exit, and how the editor's objects become the level's layout.
+// checkClearances() warns when two corridors sit so close their walls would merge.
+
 import { makePlane, nearestOnSeg } from './plane.js';
 
 // No Phaser in here, so tools/gen-ll1-scene.mjs can use it from plain Node.

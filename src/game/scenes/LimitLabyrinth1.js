@@ -1,3 +1,7 @@
+// Limit Labyrinth I ('Closing In'): a top-down maze along one path made of function graphs.
+// In each of five chambers the path goes dark before x = a, and the player must pick
+// the point the path is heading for. Holds the level's game logic and all its text.
+
 // Phaser Editor compiles LimitLabyrinth1.scene (made by tools/gen-ll1-scene.mjs) into editorCreate();
 // only the code between START-USER-CODE and END-USER-CODE is hand-written.
 

@@ -1,3 +1,7 @@
+// The coordinate plane laid over a level: converts between graph coordinates (u, v)
+// and world pixels (x, y), with y growing upward on the plane.
+// Also has nearestOnSeg(), the closest point on a line segment.
+
 // No imports on purpose: the layout modules that use this are checked from plain Node.
 
 export function makePlane ({ ox, oy, unit = 100 })

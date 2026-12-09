@@ -1,3 +1,7 @@
+// Builds the PAPYRUS kit's HTML interface pieces over the game canvas:
+// the overlay layer, menus, popup modals, typewriter caption strips and pen buttons.
+// The overlay follows the camera's fades and is removed with its scene.
+
 // PAPYRUS - Hand-Drawn Sketchbook HTML5 UI Kit, by cotara_gold (CC BY 4.0).
 // https://cotara-gold.itch.io/papyrus-hand-drawn-sketchbook-html5-ui-kit
 

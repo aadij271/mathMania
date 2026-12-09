@@ -1,3 +1,7 @@
+// Vite settings for the production build (`npm run build`), written to dist/.
+// Minifies the code with Terser and keeps Phaser in its own chunk.
+// base './' lets the built game be hosted from any folder.
+
 import { defineConfig } from 'vite';
 
 export default defineConfig({

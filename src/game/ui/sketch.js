@@ -1,3 +1,7 @@
+// The hand-drawn drawing kit used everywhere: torn graph-paper sheets, wobbly pen lines,
+// boiling outlines, marker underlines, and the shared fonts, colours and screen size.
+// Also has fadeTo(), which fades the camera out and then starts another scene.
+
 export const hex = (c) => parseInt(c.replace('#', ''), 16);
 export const deg = (d) => d * Math.PI / 180;
 

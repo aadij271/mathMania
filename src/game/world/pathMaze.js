@@ -1,6 +1,8 @@
-import { nearestOnSeg } from './plane.js';
+// PathMaze keeps a physics body inside a maze of round-ended corridors seen from above.
+// Arcade physics only knows rectangles, so after every physics step the body is pulled
+// back inside the corridors. Barriers act as invisible seals across a corridor.
 
-// Arcade physics can't do this shape, so the body is pulled back inside the corridors after every step.
+import { nearestOnSeg } from './plane.js';
 
 export class PathMaze
 {

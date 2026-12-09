@@ -1,3 +1,7 @@
+# Generates run-mm.styk and jump-mm.styk from the pose tables in this file,
+# using walk-mm.styk as the template for the rig, colours and canvas.
+# Also writes preview sheets and GIFs to animations/previews/.
+
 """Poses: thigh/upper arm = degrees forward of straight down, knee/elbow = degrees folded,
 lean = torso tilt forward. The figure faces LEFT like walk-mm; FACING = 1 faces right."""
 import copy

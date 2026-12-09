@@ -1,3 +1,7 @@
+// On-screen pieces shared by the Limit Labyrinth levels, plus their palette C.
+// Includes the 'lim f(x) = ?' card, lanterns, the exit gate, title cards, progress circles,
+// the plane rulers and the objective banner.
+
 import { hex, deg, strokeLines, wobblyCircle, wobblyBox, boil, markerLine, seeded, W, H, HAND, TITLE, DISPLAY } from './sketch';
 import { sketchDialogue } from './papyrus/papyrus';
 

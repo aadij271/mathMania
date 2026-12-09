@@ -1,3 +1,7 @@
+// First scene to run. Waits up to 3 seconds for the hand-drawn web fonts to load
+// so no text appears in a fallback font, then starts the Launch screen,
+// or whichever scene the URL names with ?scene=SceneKey (a dev shortcut).
+
 import { Scene } from 'phaser';
 
 export class Boot extends Scene

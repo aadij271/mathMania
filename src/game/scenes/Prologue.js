@@ -1,3 +1,7 @@
+// The opening cutscene: the mage walks down into the caverns, then the camera flies
+// through a pseudo-3D tunnel past all eight cavern sections, drawn every frame by code.
+// Returns to the story map at the end, or when the player skips.
+
 import { Scene } from 'phaser';
 import { hex, makeSheetTexture, strokeLines, seeded, wobblyCircle, wobblyBox, jitter, boil, markerLine, W, H, DESK, HAND, TITLE } from '../ui/sketch';
 import { papyrusLayer, sketchDialogue, handButton } from '../ui/papyrus/papyrus';

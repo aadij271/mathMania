@@ -1,4 +1,7 @@
-"""Writes src/game/data/stickman.json from the .styk files. Rerun after changing any animation."""
+# Reads the walk, run and jump .styk animations and writes their poses
+# to src/game/data/stickman.json, which the game draws the mage from.
+# Rerun it after changing any animation.
+
 import json
 import math
 import os

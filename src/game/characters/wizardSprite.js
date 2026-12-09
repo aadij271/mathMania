@@ -1,3 +1,7 @@
+// Bakes the side-on mage into ordinary Phaser textures and animations,
+// so cutscenes can use cheap sprites instead of redrawing the figure every frame.
+// WIZARD holds the texture keys, origin and the scale and speed helpers.
+
 import data from '../data/stickman.json';
 import { drawCharacter, capeTarget, DEFAULT_LOOK } from './body';
 

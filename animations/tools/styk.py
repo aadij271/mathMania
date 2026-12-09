@@ -1,3 +1,7 @@
+# Small library for StykAnimate (.styk) files: reads and writes them
+# (using the zstd command-line tool) and renders preview images with Pillow.
+# Used by gen.py and export.py.
+
 """Read, write and preview StykAnimate (.styk) files. Layout, reverse-engineered:
 'STYK' | 02 02 00 00 | u64 json_size | u64 zstd_size | sha256(json) | u32 2 | zstd(json) | trailer
 """

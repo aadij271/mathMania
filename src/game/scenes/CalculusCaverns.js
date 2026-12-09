@@ -1,3 +1,7 @@
+// Title screen for the Calculus Caverns world. The paper floor cracks, the page falls
+// down a shaft and lands underground, then the PAPYRUS menu appears.
+// Story Mode goes to the story map; the back button returns to subject select.
+
 import { Scene, Math as PMath } from 'phaser';
 import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, seeded, markerLine, fadeTo, reduceMotion, W, H, DESK, HAND, DISPLAY } from '../ui/sketch';
 import { papyrusLayer, sketchMenu, handButton } from '../ui/papyrus/papyrus';

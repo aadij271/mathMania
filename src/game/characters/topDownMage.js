@@ -1,3 +1,7 @@
+// Draws the apprentice mage seen from straight above, for top-down maze levels.
+// drawTopDownMage() takes the facing angle and walk phase, so the robe and arms
+// sway as the player moves. Used by MazePlayer.
+
 import { hex } from '../ui/sketch';
 import { DEFAULT_LOOK } from './body';
 

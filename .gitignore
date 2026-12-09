@@ -1,3 +1,7 @@
+# Files Git should not track: installed packages (node_modules),
+# build output (dist), logs, local env files and editor settings.
+# Everything else in the repository is source.
+
 # Logs
 logs
 *.log

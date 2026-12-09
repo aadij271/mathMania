@@ -1,3 +1,7 @@
+/* Page styles for index.html: removes the default margins, paints the dark desk
+   background, and centres the game container in the window.
+   The game's own interface styles live in src/game/ui/papyrus/papyrus.css. */
+
 body {
     margin: 0;
     padding: 0;

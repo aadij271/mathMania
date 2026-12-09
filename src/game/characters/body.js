@@ -1,3 +1,7 @@
+// Draws the side-on apprentice mage onto an animation pose from data/stickman.json,
+// in the boiling sketchbook style: wobbly ink outlines, offset pencil fills and hatching.
+// Also holds DEFAULT_LOOK (the mage's colours) and shape helpers like capsulePts.
+
 import { hex, seeded, jitter, reduceMotion } from '../ui/sketch';
 
 // Leg lengths match the .styk rig so every pose still puts the feet on the floor.

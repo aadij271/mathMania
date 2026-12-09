@@ -1,3 +1,7 @@
+// Subject select screen: six pen-drawn cards on a torn sheet of graph paper.
+// Calculus opens Calculus Caverns; the other subjects show a 'not ready yet' note.
+// Cards can be chosen with the mouse or with the arrow keys and Enter.
+
 import { Scene } from 'phaser';
 import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, strokeDashed, seeded, wobblyRectPoints,
     boil, penRect, fadeTo, DESK, HAND, TITLE, PAPYRUS } from '../ui/sketch';

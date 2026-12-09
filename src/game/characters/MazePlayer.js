@@ -1,3 +1,7 @@
+// The top-down player used in maze levels: 8-way movement with no gravity,
+// an invisible physics box underneath and the mage redrawn on top every frame.
+// Also exports readControls(), which reads the arrow keys, WASD and Shift.
+
 import { drawTopDownMage } from './topDownMage';
 import { DEFAULT_LOOK } from './body';
 
