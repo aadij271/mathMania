@@ -1,6 +1,6 @@
 import { Scene } from 'phaser';
 import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, strokeDashed, seeded, wobblyRectPoints,
-    boil, penRect, DESK, HAND, TITLE, PAPYRUS } from '../ui/sketch';
+    boil, penRect, fadeTo, DESK, HAND, TITLE, PAPYRUS } from '../ui/sketch';
 import { papyrusLayer, sketchModal } from '../ui/papyrus/papyrus';
 
 const SUBJECTS = [
@@ -12,10 +12,7 @@ const SUBJECTS = [
     { name: 'Coming\nSoon', icon: 'plus', tilt: -0.8, hl: '#eceeef', hlEdge: '#c9ced3', placeholder: true }
 ];
 
-const INK = PAPYRUS.ink;
-const RED = PAPYRUS.red;
-const GREY = PAPYRUS.pencil;
-const BODY = HAND;
+const { ink: INK, red: RED, pencil: GREY } = PAPYRUS;
 
 export class Launch extends Scene
 {
@@ -57,7 +54,7 @@ export class Launch extends Scene
         });
 
         this.add.text(168, 140, 'Choose wisely, it may be the difference between life and death', {
-            fontFamily: BODY, fontSize: '26px', color: '#4e4e49', wordWrap: { width: 900 }
+            fontFamily: HAND, fontSize: '26px', color: '#4e4e49', wordWrap: { width: 900 }
         });
 
         this.focusRing = this.add.graphics();
@@ -77,13 +74,6 @@ export class Launch extends Scene
 
         this.cards.forEach((c, i) => { c.meta.index = i; });
 
-        this.add.text(168, 676, '[text here]', {
-            fontFamily: BODY, fontSize: '20px', color: GREY
-        });
-        this.add.text(1248, 676, '[text here]', {
-            fontFamily: BODY, fontSize: '20px', color: GREY
-        }).setOrigin(1, 0);
-
         this.focus = 4;
         this.drawFocus();
 
@@ -101,16 +91,12 @@ export class Launch extends Scene
         const card = this.add.container(cx, cy);
         card.setRotation(deg(s.tilt));
 
-        const shadowOffset = { x: 4, y: 5 };
-        const lineColor = s.placeholder ? GREY : INK;
-
-        let shadow = null;
         if (!s.placeholder)
         {
-            shadow = this.add.graphics();
+            const shadow = this.add.graphics();
             shadow.lineStyle(2, hex(GREY), 0.55);
             strokeLines(shadow, wobblyRectPoints(-w / 2, -h / 2, w, h, this.rnd, 1.8));
-            shadow.setPosition(shadowOffset.x, shadowOffset.y);
+            shadow.setPosition(4, 5);
             card.add(shadow);
         }
 
@@ -120,7 +106,7 @@ export class Launch extends Scene
         {
             if (s.placeholder)
             {
-                g.lineStyle(2.2, hex(lineColor), 1);
+                g.lineStyle(2.2, hex(GREY), 1);
                 strokeDashed(g, wobblyRectPoints(-w / 2, -h / 2, w, h, rnd), 10, 8);
                 return;
             }
@@ -150,7 +136,7 @@ export class Launch extends Scene
         name.setY(-name.height / 2);
         card.add(name);
 
-        card.meta = { s, shadow, shadowOffset, baseX: cx, baseY: cy, w, h };
+        card.meta = { s, baseX: cx, baseY: cy, w, h };
 
         card.setSize(w, h);
         card.setInteractive({ useHandCursor: true });
@@ -170,9 +156,7 @@ export class Launch extends Scene
         const s = card.meta.s;
         if (this.leaving || this.note.isOpen()) { return; }
         if (!s.open) { this.note.open(); return; }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(s.scene));
+        fadeTo(this, s.scene);
     }
 
     moveFocus (dx, dy)

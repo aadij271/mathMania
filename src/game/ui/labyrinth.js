@@ -1,17 +1,12 @@
-import { hex, deg, strokeLines, wobblyCircle, wobblyRectPoints, boil, markerLine, seeded, HAND, TITLE } from './sketch';
+import { hex, deg, strokeLines, wobblyCircle, wobblyBox, boil, markerLine, seeded, W, H, HAND, TITLE, DISPLAY } from './sketch';
 import { sketchDialogue } from './papyrus/papyrus';
 
 export const C = {
     bg: '#17122a', minor: '#251d40', major: '#34295a',
-    ground: '#221a42', void: '#07050f',
     ink: '#c7b2ff', faint: '#4a3c78', dash: '#8f74e6',
     label: '#cfc4f2', title: '#f4f0ff', card: '#0e0a1c',
-    hole: '#e6dcff', plank: '#34295a',
-    gold: '#f0c33c', goldLight: '#fff3b0', wrong: '#ff8a7a'
+    gold: '#f0c33c', goldLight: '#fff3b0'
 };
-
-const W = 1280;
-const H = 720;
 
 export function limitCard (scene, { x, y, a, seed = 60, answer = '?', w = 250, h = 96, depth = 7, fixed = false })
 {
@@ -21,10 +16,7 @@ export function limitCard (scene, { x, y, a, seed = 60, answer = '?', w = 250, h
     const bg = scene.add.graphics();
     boil(scene, bg, (g, rnd) =>
     {
-        g.fillStyle(hex(C.card), 0.92);
-        g.fillPoints(wobblyRectPoints(-w / 2, -h / 2, w, h, rnd, 1.4).slice(0, -1), true);
-        g.lineStyle(2.5, hex(C.ink), 1);
-        strokeLines(g, wobblyRectPoints(-w / 2, -h / 2, w, h, rnd, 1.4));
+        wobblyBox(g, -w / 2, -h / 2, w, h, rnd, C.card, C.ink, { alpha: 0.92, j: 1.4 });
     }, { seed, fps: 5 });
 
     const lim = scene.add.text(0, 0, 'lim', { fontFamily: HAND, fontSize: '40px', color: C.title }).setOrigin(0, 0.5);
@@ -42,29 +34,6 @@ export function limitCard (scene, { x, y, a, seed = 60, answer = '?', w = 250, h
 
     card.add([ bg, lim, sub, expr, ans ]);
     return { card, ans };
-}
-
-export function makeLantern (scene, x, y)
-{
-    const l = { x, y, lit: false };
-    const post = scene.add.graphics().setDepth(2.6);
-    post.lineStyle(3, hex(C.ink), 1);
-    post.lineBetween(x, y, x, y - 70);
-    post.lineBetween(x, y - 70, x + 16, y - 70);
-    post.lineBetween(x + 16, y - 70, x + 16, y - 62);
-
-    l.glow = scene.add.circle(x + 16, y - 50, 22, hex(C.gold), 0).setDepth(2.6);
-    l.bulb = scene.add.graphics().setDepth(2.7);
-    l.draw = (lit) =>
-    {
-        l.bulb.clear();
-        l.bulb.fillStyle(hex(lit ? C.gold : C.card), 1);
-        l.bulb.fillRoundedRect(x + 8, y - 62, 16, 22, 4);
-        l.bulb.lineStyle(2, hex(lit ? C.goldLight : C.ink), 1);
-        l.bulb.strokeRoundedRect(x + 8, y - 62, 16, 22, 4);
-    };
-    l.draw(false);
-    return l;
 }
 
 export function lightLantern (scene, l)
@@ -103,7 +72,7 @@ export function drawGate (scene, x, y)
 export function showTitle (scene, eyebrowText, titleText)
 {
     const eyebrow = scene.add.text(W / 2, 250, eyebrowText, { fontFamily: TITLE, fontSize: '30px', color: C.dash }).setOrigin(0.5);
-    const title = scene.add.text(W / 2, 310, titleText, { fontFamily: '"Indie Flower", cursive', fontSize: '72px', color: C.title }).setOrigin(0.5);
+    const title = scene.add.text(W / 2, 310, titleText, { fontFamily: DISPLAY, fontSize: '72px', color: C.title }).setOrigin(0.5);
     const under = scene.add.graphics();
     markerLine(under, W / 2 - title.width / 2, 352, title.width, seeded(12), C.gold, { thick: 7, rise: -3 });
     const parts = [ eyebrow, title, under ];
@@ -220,7 +189,7 @@ export function planeRulers (scene, plane)
 
 export function objectiveBanner (layer, { x = 190, y = 12, width = 860 } = {})
 {
-    const box = sketchDialogue(layer, { caption: true, x, y, width });
+    const box = sketchDialogue(layer, { x, y, width });
     let last = null;
     return {
         say (text)

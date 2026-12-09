@@ -68,11 +68,10 @@ import CurveCorridor from "../maze/CurveCorridor.js";
 import Lantern from "../maze/Lantern.js";
 /* START-USER-IMPORTS */
 import * as Phaser from 'phaser';
-import { readControls } from '../characters/Player';
-import { MazePlayer } from '../characters/MazePlayer';
+import { MazePlayer, readControls } from '../characters/MazePlayer';
 import { PathMaze } from '../world/pathMaze';
 import { layoutFromObjects, checkClearances, plane, WORLD, DARK_PAST } from '../world/ll1Layout';
-import { hex, strokeLines, strokeDashed, HAND, TITLE } from '../ui/sketch';
+import { hex, strokeLines, strokeDashed, fadeTo, HAND, TITLE } from '../ui/sketch';
 import {
     C, limitCard, lightLantern, drawGate, showTitle, progressCircles, narrate,
     stationMarker, planeRulers, objectiveBanner
@@ -224,8 +223,8 @@ export default class LimitLabyrinth1 extends Phaser.Scene {
 
         // The seals at x = a are PathMaze barriers, not gaps in the floor, so the path always looks whole.
         this.maze = new PathMaze(this);
-        this.L.pieces.forEach((p) => this.maze.add(p.pts, p.r, true));
-        this.view = drawMaze(this, this.maze.pieces, { plane, w: WORLD.w, h: WORLD.h });
+        this.L.pieces.forEach((p) => this.maze.add(p.pts, p.r));
+        drawMaze(this, this.maze.pieces, { plane, w: WORLD.w, h: WORLD.h });
         drawCurves(this, this.L.curves);
 
         this.sparkG = this.add.graphics().setDepth(6);
@@ -412,7 +411,7 @@ export default class LimitLabyrinth1 extends Phaser.Scene {
         this.ui = papyrusLayer(this, { theme: 'cave' });
         handButton(this.ui, '←', { x: 24, y: 18, onClick: () => this.back() });
         this.banner = objectiveBanner(this.ui);
-        this.caption = sketchDialogue(this.ui, { caption: true, x: 190, y: 588, width: 900 });
+        this.caption = sketchDialogue(this.ui, { x: 190, y: 588, width: 900 });
         this.rulers = planeRulers(this, plane);
 
         progressCircles(this, 1096, 47, this.chambers.length, (i) => this.chambers[i].solved);
@@ -437,13 +436,7 @@ export default class LimitLabyrinth1 extends Phaser.Scene {
         this.modal.open();
     }
 
-    back (advance = 0)
-    {
-        if (this.leaving) { return; }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('StoryMap', { at: this.mapIndex + advance }));
-    }
+    back (advance = 0) { fadeTo(this, 'StoryMap', { at: this.mapIndex + advance }); }
 
     update (time, delta)
     {

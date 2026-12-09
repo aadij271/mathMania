@@ -2,9 +2,7 @@
 // https://cotara-gold.itch.io/papyrus-hand-drawn-sketchbook-html5-ui-kit
 
 import './papyrus.css';
-
-const W = 1280;
-const H = 720;
+import { W, H } from '../sketch';
 
 function el (tag, className, text)
 {
@@ -74,24 +72,22 @@ export function papyrusLayer (scene, { theme = null, depth = 1000, camera = null
     return layer;
 }
 
-export function sketchMenu (layer, { title, titleSize, tagline, items, x, y, paper = false, splats = true })
+export function sketchMenu (layer, { title, titleSize, tagline, items, x, y, splats = true })
 {
-    const wrap = el('div', paper ? 'paper-wrapper' : 'pp-left');
-    const inner = paper ? el('div', 'paper') : wrap;
-    if (paper) { wrap.appendChild(inner); }
+    const wrap = el('div', 'pp-left');
 
     if (splats)
     {
-        splatters(inner, [ [ 4, 5, { top: 20, left: 80 } ], [ 3, 3, { top: 25, left: 88 } ], [ 6, 5, { bottom: 40, right: 30 } ] ]);
+        splatters(wrap, [ [ 4, 5, { top: 20, left: 80 } ], [ 3, 3, { top: 25, left: 88 } ], [ 6, 5, { bottom: 40, right: 30 } ] ]);
     }
 
     if (title)
     {
         const h = el('h1', 'header-title', title);
         if (titleSize) { h.style.fontSize = titleSize; }
-        inner.appendChild(h);
+        wrap.appendChild(h);
     }
-    if (tagline) { inner.appendChild(el('div', 'pp-tagline', tagline)); }
+    if (tagline) { wrap.appendChild(el('div', 'pp-tagline', tagline)); }
 
     const list = el('ul', 'menu-list');
     const lis = items.map((it) =>
@@ -106,19 +102,7 @@ export function sketchMenu (layer, { title, titleSize, tagline, items, x, y, pap
         list.appendChild(li);
         return li;
     });
-    inner.appendChild(list);
-
-    if (paper)
-    {
-        const onMove = (e) =>
-        {
-            const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
-            const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
-            wrap.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
-        };
-        document.addEventListener('mousemove', onMove);
-        layer.dom.once('destroy', () => document.removeEventListener('mousemove', onMove));
-    }
+    wrap.appendChild(list);
 
     layer.add(place(wrap, x, y));
     return { node: wrap, items: lis };
@@ -152,109 +136,54 @@ export function sketchModal (layer, { title, body = '', button = 'Close', onClos
     return api;
 }
 
-export function sketchDialogue (layer, { name, portrait = true, caption = false, x, y, width = 850 } = {})
+// A one-line caption strip that types its text out like handwriting.
+export function sketchDialogue (layer, { x, y, width = 850 } = {})
 {
     const wrap = el('div', 'dialogue-wrapper pp-fade');
     wrap.style.width = `${width}px`;
     wrap.style.maxWidth = 'none';
-    const box = el('div', caption ? 'dialogue-paper pp-caption' : 'dialogue-paper');
-
-    if (!caption)
-    {
-        splatters(box, [ [ 5, 6, { top: 30, left: 15 } ], [ 3, 3, { top: 38, left: 24 } ], [ 7, 5, { bottom: 20, right: 80 } ] ]);
-        if (portrait) { box.appendChild(el('div', 'portrait-box')); }
-    }
-
+    const box = el('div', 'dialogue-paper');
     const content = el('div', 'dialogue-content');
-    const nameEl = name ? el('div', 'character-name', name) : null;
     const text = el('div', 'dialogue-text');
-    const arrow = el('div', 'prompt-arrow', '▼');
-    if (nameEl) { content.appendChild(nameEl); }
     content.appendChild(text);
-    if (!caption) { content.appendChild(arrow); }
     box.appendChild(content);
     wrap.appendChild(box);
     layer.add(place(wrap, x, y));
 
-    let lines = [];
-    let lineIndex = 0;
-    let isTyping = false;
-    let typeTimeout = null;
+    let line = '';
     let charIndex = 0;
-    let done = null;
+    let typeTimeout = null;
 
     function typeChar ()
     {
-        const current = lines[lineIndex];
-        if (charIndex < current.length)
-        {
-            text.textContent += current.charAt(charIndex);
-            charIndex++;
-
-            let delay = Math.random() * 40 + 20;
-
-            const lastChar = current.charAt(charIndex - 1);
-            if ([ '.', '!', '?', ',' ].includes(lastChar)) { delay += 250; }
-
-            typeTimeout = setTimeout(typeChar, delay);
-        }
-        else
-        {
-            finishLine();
-        }
-    }
-
-    function startTyping ()
-    {
-        isTyping = true;
-        charIndex = 0;
-        text.textContent = '';
-        arrow.classList.remove('visible');
-        clearTimeout(typeTimeout);
-        typeChar();
-    }
-
-    function completeLineImmediately ()
-    {
-        clearTimeout(typeTimeout);
-        text.textContent = lines[lineIndex];
-        finishLine();
-    }
-
-    function finishLine ()
-    {
-        isTyping = false;
-        arrow.classList.add('visible');
+        if (charIndex >= line.length) { return; }
+        text.textContent += line.charAt(charIndex);
+        charIndex++;
+        // Pause a little longer after punctuation
+        const delay = Math.random() * 40 + 20 + ('.!?,'.includes(line.charAt(charIndex - 1)) ? 250 : 0);
+        typeTimeout = setTimeout(typeChar, delay);
     }
 
     const api = {
-        node: wrap,
-        say (what, onDone)
+        say (what)
         {
-            lines = Array.isArray(what) ? what : [ what ];
-            lineIndex = 0;
-            done = onDone || null;
+            line = what;
+            charIndex = 0;
+            text.textContent = '';
+            clearTimeout(typeTimeout);
             api.show();
-            startTyping();
-        },
-        next ()
-        {
-            if (isTyping) { completeLineImmediately(); return; }
-            if (lineIndex + 1 < lines.length) { lineIndex++; startTyping(); return; }
-            if (done) { const d = done; done = null; d(); }
+            typeChar();
         },
         hide () { wrap.style.opacity = '0'; },
-        show () { wrap.style.opacity = '1'; },
-        stop () { clearTimeout(typeTimeout); isTyping = false; }
+        show () { wrap.style.opacity = '1'; }
     };
 
-    if (!caption) { box.addEventListener('click', () => api.next()); }
     layer.dom.once('destroy', () => clearTimeout(typeTimeout));
     wrap.style.opacity = '0';
     return api;
 }
 
-export function handButton (layer, label, { x, y, onClick, parent, fontSize } = {})
+export function handButton (layer, label, { x, y, onClick, fontSize } = {})
 {
     const btn = el('button', 'hand-btn', label);
     if (fontSize) { btn.style.fontSize = fontSize; }
@@ -264,7 +193,6 @@ export function handButton (layer, label, { x, y, onClick, parent, fontSize } = 
         setTimeout(() => { btn.textContent = label; }, 300);
         if (onClick) { onClick(); }
     });
-    if (parent) { parent.appendChild(btn); }
-    else { layer.add(place(btn, x, y)); }
+    layer.add(place(btn, x, y));
     return btn;
 }

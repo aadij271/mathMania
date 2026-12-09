@@ -1,9 +1,13 @@
 export const hex = (c) => parseInt(c.replace('#', ''), 16);
 export const deg = (d) => d * Math.PI / 180;
 
+export const W = 1280;
+export const H = 720;
+
 export const DESK = '#1c1816';
 export const HAND = '"Patrick Hand", cursive';
 export const TITLE = '"Patrick Hand SC", "Patrick Hand", cursive';
+export const DISPLAY = '"Indie Flower", cursive';
 
 export const PAPYRUS = {
     paper: '#fbf8ee',
@@ -15,7 +19,16 @@ export const PAPYRUS = {
     red: '#c8402f'
 };
 
-const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+export const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+// Fade the camera out, then start another scene; ignores repeat calls while leaving.
+export function fadeTo (scene, key, data, ms = 250)
+{
+    if (scene.leaving) { return; }
+    scene.leaving = true;
+    scene.cameras.main.fadeOut(ms, 0, 0, 0);
+    scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data));
+}
 
 export function seeded (seed)
 {
@@ -52,7 +65,7 @@ export function boil (scene, g, draw, { seed = 1, fps = 7, frames = 3 } = {})
 
 const sheetPolys = new Map();
 
-export function tornSheetPoints (x, y, w, h, rnd, { tooth = 16, depth = 7, tile = false } = {})
+function tornSheetPoints (x, y, w, h, rnd, { tooth = 16, depth = 7, tile = false } = {})
 {
     const pts = [];
     const n = Math.max(2, Math.round(w / tooth));
@@ -233,6 +246,18 @@ export function wobblyCircle (cx, cy, r, rnd)
         pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr });
     }
     return pts;
+}
+
+// Nudge each point by up to ±amt, for a hand-drawn line
+export const jitter = (pts, rnd, amt) => pts.map((p) => ({ x: p.x + (rnd() - 0.5) * 2 * amt, y: p.y + (rnd() - 0.5) * 2 * amt }));
+
+// A filled wobbly rectangle with a wobbly outline
+export function wobblyBox (g, x, y, w, h, rnd, fill, ink, { alpha = 1, j = 1.6, width = 2.5 } = {})
+{
+    g.fillStyle(hex(fill), alpha);
+    g.fillPoints(wobblyRectPoints(x, y, w, h, rnd, j).slice(0, -1), true);
+    g.lineStyle(width, hex(ink), 1);
+    strokeLines(g, wobblyRectPoints(x, y, w, h, rnd, j));
 }
 
 export function penRect (g, x, y, w, h, rnd, color, width = 2.2)

@@ -1,3 +1,5 @@
+import { nearestOnSeg } from './plane.js';
+
 // Arcade physics can't do this shape, so the body is pulled back inside the corridors after every step.
 
 export class PathMaze
@@ -12,22 +14,14 @@ export class PathMaze
         scene.events.once('shutdown', () => this.destroy());
     }
 
-    add (pts, r = 28, open = true)
+    add (pts, r = 28)
     {
         const segs = [];
         for (let i = 0; i < pts.length - 1; i++) { segs.push([ pts[i], pts[i + 1] ]); }
         if (segs.length === 0) { segs.push([ pts[0], pts[0] ]); }
-        this.pieces.push({ segs, r, open });
+        this.pieces.push({ segs, r });
         return this.pieces.length - 1;
     }
-
-    addNode (x, y, r = 60, open = true)
-    {
-        return this.add([ { x, y } ], r, open);
-    }
-
-    open (id) { this.pieces[id].open = true; }
-    close (id) { this.pieces[id].open = false; }
 
     addBarrier (x, y, reach = 70)
     {
@@ -38,25 +32,15 @@ export class PathMaze
 
     removeBarrier (id) { this.barriers[id].on = false; }
 
-    static nearest (a, b, x, y)
-    {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len2 = dx * dx + dy * dy;
-        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / len2));
-        return { x: a.x + t * dx, y: a.y + t * dy };
-    }
-
     clamp (x, y, inset = 0)
     {
         let best = null;
         let bestD = Infinity;
         for (const piece of this.pieces)
         {
-            if (!piece.open) { continue; }
             for (const [ a, b ] of piece.segs)
             {
-                const n = PathMaze.nearest(a, b, x, y);
+                const n = nearestOnSeg(a, b, x, y);
                 const d = Math.hypot(x - n.x, y - n.y);
                 const r = Math.max(2, piece.r - inset);
                 if (d <= r) { return { x, y, inside: true }; }
@@ -69,11 +53,6 @@ export class PathMaze
             }
         }
         return best ? { ...best, inside: false } : { x, y, inside: true };
-    }
-
-    inside (x, y)
-    {
-        return this.clamp(x, y).inside;
     }
 
     attach (body)

@@ -1,7 +1,8 @@
 import { hex, seeded, HAND } from '../ui/sketch';
 import { C } from '../ui/labyrinth';
+import { nearestOnSeg } from '../world/plane.js';
 
-const ROCK = { dark: '#0a0716', mid: '#150f2c', light: '#1d1639' };
+const ROCK = { dark: '#0a0716' };
 const WALL = { top: '#3a2f68', block: '#46397c', mortar: '#2a2150', lip: '#7c68c8', edge: '#07050f' };
 const FLOOR = { base: '#2b2352', joint: '#1b1536', minor: '#352c63' };
 const BAND = 34;
@@ -102,8 +103,6 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
     const ROWS = Math.ceil(h / plane.unit) + 6;
     const shade = Array.from({ length: COLS * ROWS }, () => tileRnd());
 
-    const open = () => pieces.filter((p) => p.open);
-
     const line = (p) => [ ...p.segs.map((sg) => sg[0]), p.segs[p.segs.length - 1][1] ];
     const isRoom = (p) => p.segs.length === 1 && p.segs[0][0] === p.segs[0][1];
 
@@ -123,7 +122,7 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
     const floorPath = () =>
     {
         ctx.beginPath();
-        open().forEach((p) => p.segs.forEach(([ a, b ]) =>
+        pieces.forEach((p) => p.segs.forEach(([ a, b ]) =>
         {
             const dx = b.x - a.x;
             const dy = b.y - a.y;
@@ -143,13 +142,10 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
         }));
     };
 
-    const insideFloor = (x, y, margin = 0) => open().some((p) => p.segs.some(([ a, b ]) =>
+    const insideFloor = (x, y, margin = 0) => pieces.some((p) => p.segs.some(([ a, b ]) =>
     {
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const l2 = dx * dx + dy * dy;
-        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
-        return Math.hypot(x - (a.x + t * dx), y - (a.y + t * dy)) < p.r - margin;
+        const n = nearestOnSeg(a, b, x, y);
+        return Math.hypot(x - n.x, y - n.y) < p.r - margin;
     }));
 
     const font = (px) => `${px}px ${HAND}`;
@@ -162,10 +158,10 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
 
-        open().forEach((p) => stroke(p, 2 * (p.r + BAND) + 8, WALL.edge));
-        open().forEach((p) => stroke(p, 2 * (p.r + BAND), WALL.top));
+        pieces.forEach((p) => stroke(p, 2 * (p.r + BAND) + 8, WALL.edge));
+        pieces.forEach((p) => stroke(p, 2 * (p.r + BAND), WALL.top));
         ctx.lineCap = 'butt';
-        open().forEach((p) =>
+        pieces.forEach((p) =>
         {
             const d = p.r + BAND / 2;
             if (isRoom(p))
@@ -195,7 +191,7 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
         });
         ctx.lineCap = 'round';
 
-        open().forEach((p) => stroke(p, 2 * p.r + 9, WALL.lip));
+        pieces.forEach((p) => stroke(p, 2 * p.r + 9, WALL.lip));
         floorPath();
         ctx.fillStyle = FLOOR.base;
         ctx.fill();
@@ -215,34 +211,18 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
                 ctx.fillRect(x0 + i * plane.unit, y0 + j * plane.unit, plane.unit, plane.unit);
             }
         }
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = FLOOR.minor;
-        ctx.beginPath();
-        for (let i = 0; i <= COLS * 2; i++)
+        const grid = (per, width, style) =>
         {
-            ctx.moveTo(x0 + i * plane.unit / 2, 0);
-            ctx.lineTo(x0 + i * plane.unit / 2, h);
-        }
-        for (let j = 0; j <= ROWS * 2; j++)
-        {
-            ctx.moveTo(0, y0 + j * plane.unit / 2);
-            ctx.lineTo(w, y0 + j * plane.unit / 2);
-        }
-        ctx.stroke();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = FLOOR.joint;
-        ctx.beginPath();
-        for (let i = 0; i <= COLS; i++)
-        {
-            ctx.moveTo(x0 + i * plane.unit, 0);
-            ctx.lineTo(x0 + i * plane.unit, h);
-        }
-        for (let j = 0; j <= ROWS; j++)
-        {
-            ctx.moveTo(0, y0 + j * plane.unit);
-            ctx.lineTo(w, y0 + j * plane.unit);
-        }
-        ctx.stroke();
+            const step = plane.unit / per;
+            ctx.lineWidth = width;
+            ctx.strokeStyle = style;
+            ctx.beginPath();
+            for (let i = 0; i <= COLS * per; i++) { ctx.moveTo(x0 + i * step, 0); ctx.lineTo(x0 + i * step, h); }
+            for (let j = 0; j <= ROWS * per; j++) { ctx.moveTo(0, y0 + j * step); ctx.lineTo(w, y0 + j * step); }
+            ctx.stroke();
+        };
+        grid(2, 1, FLOOR.minor);
+        grid(1, 2.5, FLOOR.joint);
 
         const ox = plane.wx(0);
         const oy = plane.wy(0);
@@ -266,7 +246,7 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
         m.lineCap = 'round';
         m.fillStyle = '#000';
         m.strokeStyle = '#000';
-        open().forEach((p) =>
+        pieces.forEach((p) =>
         {
             m.lineWidth = 2 * p.r;
             m.beginPath();
@@ -297,8 +277,7 @@ export function drawMaze (scene, pieces, { plane, w, h, key = 'll1-maze', seed =
     }
 
     render();
-    const image = scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(0);
-    return { image, refresh: render };
+    return scene.add.image(0, 0, key).setOrigin(0, 0).setDepth(0);
 }
 
 export function drawCurves (scene, curves, { depth = 1.6 } = {})

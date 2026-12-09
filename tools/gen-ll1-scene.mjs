@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import {
     plane, WORLD, CHAMBERS, START, EXIT, R, checkClearances, layoutFromObjects
 } from '../src/game/world/ll1Layout.js';
-import { corridorPts, curvePts } from '../src/game/maze/shared.js';
+import { curvePts } from '../src/game/maze/shared.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MAZE_DIR = join(ROOT, 'src/game/maze');
@@ -21,13 +21,6 @@ const num = (name, def) => ({ name, type: 'number', def });
 const bool = (name, def) => ({ name, type: 'boolean', def });
 
 const PREFABS = [
-    {
-        name: 'Corridor', child: { shape: 'rectangle', w: 24, h: 24, color: 0x8f74e6 },
-        props: [ str('tag'), str('points'), num('radius', R), bool('open', true) ],
-        doc: 'A straight-sided passage along a list of plane points "u,v u,v ...". Drag it to shift the whole passage.',
-        imports: "import { corridorPts } from './shared.js';",
-        user: "kind = 'corridor';\n\tget pts () { return corridorPts(this); }"
-    },
     {
         name: 'CurveCorridor', child: { shape: 'rectangle', w: 24, h: 24, color: 0xf0c33c },
         props: [ str('tag'), str('fn'), num('xFrom', 0), num('xTo', 1), str('start'), num('radius', R), bool('open', true) ],
@@ -139,7 +132,6 @@ const OY = plane.oy;
 const objs = [];
 const put = (prefab, label, x, y, props) => { objs.push({ prefab, label, x, y, props }); return objs[objs.length - 1]; };
 const room = (tag, p, radius) => put('Room', tag, p.x, p.y, { tag, radius });
-const corridor = (tag, pts, open = true, radius = R) => put('Corridor', tag, OX, OY, { tag, points: list(...pts), radius, open });
 const curve = (tag, fn, xFrom, xTo, { start, radius = R } = {}) => put('CurveCorridor', tag, OX, OY, { tag, fn, xFrom, xTo, ...(start ? { start: list(start) } : {}), radius });
 const at = (prefab, tag, p, extra = {}) => put(prefab, tag, p.x, p.y, { tag, ...extra });
 
@@ -159,10 +151,9 @@ CHAMBERS.forEach((def, i) =>
 const asLayoutObject = (o) =>
 {
     const p = o.props;
-    const base = { prefab: o.prefab, tag: p.tag, x: o.x, y: o.y, radius: p.radius, open: p.open ?? true };
+    const base = { prefab: o.prefab, tag: p.tag, x: o.x, y: o.y, radius: p.radius };
     switch (o.prefab)
     {
-        case 'Corridor': return { ...base, kind: 'corridor', pts: corridorPts({ x: o.x, y: o.y, points: p.points }) };
         case 'CurveCorridor': return { ...base, kind: 'curve', pts: curvePts({ fn: p.fn, xFrom: p.xFrom, xTo: p.xTo, start: p.start }) };
         case 'Room': return { ...base, kind: 'room' };
         case 'Lantern': return { ...base, kind: 'lantern' };

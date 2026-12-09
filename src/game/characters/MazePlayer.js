@@ -66,3 +66,26 @@ export class MazePlayer
         this.box.destroy();
     }
 }
+
+export function readControls (scene)
+{
+    if (!scene.__stickKeys)
+    {
+        const kb = scene.input.keyboard;
+        scene.__stickKeys = {
+            cursors: kb.createCursorKeys(),
+            a: kb.addKey('A'), d: kb.addKey('D'), w: kb.addKey('W'), s: kb.addKey('S')
+        };
+        // Phaser destroys a scene's keys when it shuts down, but the scene object is
+        // reused on the next visit, so drop the cache and make fresh keys then.
+        scene.events.once('shutdown', () => { delete scene.__stickKeys; });
+    }
+    const k = scene.__stickKeys;
+    return {
+        left: k.cursors.left.isDown || k.a.isDown,
+        right: k.cursors.right.isDown || k.d.isDown,
+        up: k.cursors.up.isDown || k.w.isDown,
+        down: k.cursors.down.isDown || k.s.isDown,
+        walk: k.cursors.shift.isDown
+    };
+}

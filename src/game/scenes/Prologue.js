@@ -1,27 +1,21 @@
 import { Scene } from 'phaser';
-import { hex, makeSheetTexture, strokeLines, seeded, wobblyCircle, wobblyRectPoints, boil, markerLine, DESK, HAND, TITLE } from '../ui/sketch';
+import { hex, makeSheetTexture, strokeLines, seeded, wobblyCircle, wobblyBox, jitter, boil, markerLine, W, H, DESK, HAND, TITLE } from '../ui/sketch';
 import { papyrusLayer, sketchDialogue, handButton } from '../ui/papyrus/papyrus';
 import { WIZARD, makeWizardAnims } from '../characters/wizardSprite';
-import { DEFAULT_LOOK as LOOK } from '../characters/body';
+import { DEFAULT_LOOK as LOOK, capsulePts } from '../characters/body';
+import { C as CAVE } from '../ui/labyrinth';
 
 // The tunnel is pseudo-3D, redrawn every frame by render3D(): geo() polygons clipped at the near
 // plane, part() billboards scaled by distance, and per-frame ticks for moving things.
 
-const W = 1280;
-const H = 720;
 const TUNNEL_Y = 1000;
 
-const C = {
-    bg: '#17122a', minor: '#251d40', major: '#34295a', margin: '#6b52c9',
-    ink: '#c7b2ff', faint: '#4a3c78', dash: '#8f74e6', wall: '#120d24', rock: '#1b1530',
-    label: '#cfc4f2', title: '#f4f0ff', card: '#0e0a1c',
-    gold: '#f0c33c', goldLight: '#fff3b0'
-};
+const C = { ...CAVE, margin: '#6b52c9', wall: '#120d24', rock: '#1b1530' };
 
 const SURFACE = {
     paper: { bg: '#f7f3fd', minor: '#e2d8f6', major: '#c9b8ee' },
     margin: '#b59be8', ink: '#2e2a3a', pencil: '#8a7fa6', earth: '#ebe2f6', hatch: '#cdbdea',
-    cave: '#2a2150', grass: '#6f9a5a', sun: '#e0b23e', sign: '#c09062', card: '#fbf8ee'
+    cave: '#2a2150', grass: '#6f9a5a', sun: '#e0b23e', sign: '#c09062'
 };
 
 const SECTIONS = [
@@ -67,7 +61,6 @@ const stairY = (x) => GROUND + (x - ENTRY) * SLOPE;
 const SURF_SIZE = 0.5;
 const WAND_TIP = { x: 238, y: -524 };
 
-const jit = (pts, rnd, j) => pts.map((p) => ({ x: p.x + (rnd() - 0.5) * j, y: p.y + (rnd() - 0.5) * j }));
 
 function caveHalf (rnd, side, rx = 640, ry = 410)
 {
@@ -460,7 +453,7 @@ export class Prologue extends Scene
             g.lineBetween(560, GROUND, 560 + (r() - 0.5) * 2, GROUND - 92);
             g.fillStyle(hex(S.sign), 1);
             g.fillRect(476, GROUND - 120, 168, 40);
-            strokeLines(g, jit([ { x: 476, y: GROUND - 120 }, { x: 644, y: GROUND - 120 }, { x: 658, y: GROUND - 100 }, { x: 644, y: GROUND - 80 }, { x: 476, y: GROUND - 80 }, { x: 476, y: GROUND - 120 } ], r, 1.5));
+            strokeLines(g, jitter([ { x: 476, y: GROUND - 120 }, { x: 644, y: GROUND - 120 }, { x: 658, y: GROUND - 100 }, { x: 644, y: GROUND - 80 }, { x: 476, y: GROUND - 80 }, { x: 476, y: GROUND - 120 } ], r, 0.75));
         }, { seed: 5 });
         if (SHOW_TEXT) this.add.text(560, GROUND - 100, 'Calculus Caverns', { fontFamily: HAND, fontSize: '21px', color: S.ink }).setOrigin(0.5);
 
@@ -650,19 +643,9 @@ export class Prologue extends Scene
                 gg.fillStyle(hex(color), 1);
                 gg.fillPoints(pts, true);
                 gg.lineStyle(w, ink, 1);
-                strokeLines(gg, jit([ ...pts, pts[0] ], r, 2));
+                strokeLines(gg, jitter([ ...pts, pts[0] ], r, 1));
             };
-            const capsule = (a, b, rad, color) =>
-            {
-                const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
-                const nx = -dy / len * rad, ny = dx / len * rad;
-                const pts = [ { x: a.x + nx, y: a.y + ny }, { x: b.x + nx, y: b.y + ny } ];
-                const ang = Math.atan2(dy, dx);
-                for (let i = 1; i < 6; i++) { const t = ang + Math.PI / 2 - (i / 6) * Math.PI; pts.push({ x: b.x + Math.cos(t) * rad, y: b.y + Math.sin(t) * rad }); }
-                pts.push({ x: b.x - nx, y: b.y - ny }, { x: a.x - nx, y: a.y - ny });
-                for (let i = 1; i < 6; i++) { const t = ang - Math.PI / 2 - (i / 6) * Math.PI; pts.push({ x: a.x + Math.cos(t) * rad, y: a.y + Math.sin(t) * rad }); }
-                shape(pts, color);
-            };
+            const capsule = (a, b, rad, color) => shape(capsulePts(a, b, rad, rad), color);
 
             capsule({ x: 80, y: -238 }, { x: 165, y: -330 }, 26, L.robe);
             capsule({ x: 165, y: -330 }, { x: 196, y: -418 }, 22, L.robe);
@@ -674,15 +657,15 @@ export class Prologue extends Scene
 
             shape([ { x: -96, y: -252 }, { x: 96, y: -252 }, { x: 118, y: -120 }, { x: 132, y: 30 }, { x: -132, y: 30 }, { x: -118, y: -120 } ], L.robe);
             gg.lineStyle(2, ink, 0.5);
-            strokeLines(gg, jit([ { x: 4, y: -240 }, { x: 0, y: -120 }, { x: 6, y: 20 } ], r, 2));
+            strokeLines(gg, jitter([ { x: 4, y: -240 }, { x: 0, y: -120 }, { x: 6, y: 20 } ], r, 1));
 
             shape([ { x: -78, y: -268 }, { x: 78, y: -268 }, { x: 70, y: -236 }, { x: 0, y: -214 }, { x: -70, y: -236 } ], '#6f8bc0', 3.5);
 
             gg.lineStyle(9, hex(L.rope), 1);
             strokeLines(gg, [ { x: -122, y: -112 }, { x: 0, y: -104 }, { x: 122, y: -112 } ]);
             gg.lineStyle(2.5, ink, 1);
-            strokeLines(gg, jit([ { x: -122, y: -117 }, { x: 0, y: -109 }, { x: 122, y: -117 } ], r, 1.5));
-            strokeLines(gg, jit([ { x: -122, y: -107 }, { x: 0, y: -99 }, { x: 122, y: -107 } ], r, 1.5));
+            strokeLines(gg, jitter([ { x: -122, y: -117 }, { x: 0, y: -109 }, { x: 122, y: -117 } ], r, 0.75));
+            strokeLines(gg, jitter([ { x: -122, y: -107 }, { x: 0, y: -99 }, { x: 122, y: -107 } ], r, 0.75));
             gg.lineStyle(6, hex(L.rope), 1);
             gg.lineBetween(40, -104, 48, -40);
 
@@ -738,9 +721,9 @@ export class Prologue extends Scene
             g.fillPoints([ ...h.outer, ...h.hole ], true);
         });
         g.lineStyle(3, color, 0.9);
-        halves.forEach((h) => strokeLines(g, jit(h.outer, rnd, 2)));
+        halves.forEach((h) => strokeLines(g, jitter(h.outer, rnd, 1)));
         g.lineStyle(3.5, color, 1);
-        strokeLines(g, jit(holeOutline, rnd, 2));
+        strokeLines(g, jitter(holeOutline, rnd, 1));
     }
 
     labyrinth (sec, col, rnd)
@@ -830,7 +813,7 @@ export class Prologue extends Scene
             gate.fillStyle(hex(C.rock), 1);
             gate.fillRect(s * px - 40, -300, 80, FLOOR + 300);
             gate.lineStyle(3, col, 1);
-            strokeLines(gate, jit([ { x: s * px - 40, y: FLOOR }, { x: s * px - 40, y: -300 }, { x: s * px + 40, y: -300 }, { x: s * px + 40, y: FLOOR } ], rnd, 2));
+            strokeLines(gate, jitter([ { x: s * px - 40, y: FLOOR }, { x: s * px - 40, y: -300 }, { x: s * px + 40, y: -300 }, { x: s * px + 40, y: FLOOR } ], rnd, 1));
             gate.lineStyle(1.5, col, 0.5);
             for (let y = -250; y < FLOOR; y += 60) { gate.lineBetween(s * px - 40, y, s * px + 40, y); }
         });
@@ -1233,8 +1216,8 @@ export class Prologue extends Scene
             g.lineStyle(3, col, 1);
             g.strokeRect(x - 45, FLOOR - 24, 90, 24);
             g.strokeRect(x - 48, -278, 96, 28);
-            strokeLines(g, jit([ { x: x - 32, y: FLOOR - 24 }, { x: x - 32, y: -250 } ], rnd, 1.5));
-            strokeLines(g, jit([ { x: x + 32, y: FLOOR - 24 }, { x: x + 32, y: -250 } ], rnd, 1.5));
+            strokeLines(g, jitter([ { x: x - 32, y: FLOOR - 24 }, { x: x - 32, y: -250 } ], rnd, 0.75));
+            strokeLines(g, jitter([ { x: x + 32, y: FLOOR - 24 }, { x: x + 32, y: -250 } ], rnd, 0.75));
             g.lineStyle(1.5, col, 0.5);
             [ -14, 0, 14 ].forEach((dx) => g.lineBetween(x + dx, -244, x + dx, FLOOR - 30));
         };
@@ -1266,8 +1249,8 @@ export class Prologue extends Scene
         roof.fillRect(-430, -330, 860, 46);
         roof.fillTriangle(-450, -330, 450, -330, 0, -430);
         roof.lineStyle(3, col, 1);
-        strokeLines(roof, jit([ { x: -430, y: -284 }, { x: -430, y: -330 }, { x: 430, y: -330 }, { x: 430, y: -284 }, { x: -430, y: -284 } ], rnd, 1.5));
-        strokeLines(roof, jit([ { x: -450, y: -330 }, { x: 0, y: -430 }, { x: 450, y: -330 } ], rnd, 1.5));
+        strokeLines(roof, jitter([ { x: -430, y: -284 }, { x: -430, y: -330 }, { x: 430, y: -330 }, { x: 430, y: -284 }, { x: -430, y: -284 } ], rnd, 0.75));
+        strokeLines(roof, jitter([ { x: -450, y: -330 }, { x: 0, y: -430 }, { x: 450, y: -330 } ], rnd, 0.75));
         this.part(sec, 560, roof);
 
         const altar = this.add.graphics();
@@ -1387,7 +1370,7 @@ export class Prologue extends Scene
 
         this.papyrus = papyrusLayer(this, { theme: 'cave', camera: () => this.uiCam });
         ui(this.papyrus.dom);
-        this.captionBox = sketchDialogue(this.papyrus, { caption: true, x: 260, y: 30, width: 760 });
+        this.captionBox = sketchDialogue(this.papyrus, { x: 260, y: 30, width: 760 });
 
         this.titlePanel = ui(this.add.graphics().setDepth(18).setAlpha(0));
         this.eyebrow = ui(this.add.text(W / 2, 28, '', { fontFamily: TITLE, fontSize: '24px', color: C.label }).setOrigin(0.5, 0).setAlpha(0).setDepth(20));
@@ -1411,12 +1394,8 @@ export class Prologue extends Scene
 
     card (g, x, y, w, h, fill, ink, seed)
     {
-        const rnd = seeded(seed);
         g.clear();
-        g.fillStyle(hex(fill), 0.92);
-        g.fillPoints(wobblyRectPoints(x, y, w, h, rnd, 1.4).slice(0, -1), true);
-        g.lineStyle(2.5, hex(ink), 1);
-        strokeLines(g, wobblyRectPoints(x, y, w, h, rnd, 1.4));
+        wobblyBox(g, x, y, w, h, seeded(seed), fill, ink, { alpha: 0.92, j: 1.4 });
     }
 
     caption (text, theme = 'dark')

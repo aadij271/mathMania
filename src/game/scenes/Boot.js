@@ -21,7 +21,7 @@ export class Boot extends Scene
             .then(() => this.scene.start(this.startScene()));
     }
 
-    // Dev shortcut: ?scene=Playground (or any scene key) opens that scene directly
+    // Dev shortcut: ?scene=<SceneKey> opens that scene directly
     startScene ()
     {
         const wanted = new URLSearchParams(window.location.search).get('scene');

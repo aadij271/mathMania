@@ -1,9 +1,7 @@
 import { Scene } from 'phaser';
-import { hex, deg, makeSheetTexture, strokeLines, strokeDashed, seeded, wobblyCircle, boil, DESK, TITLE } from '../ui/sketch';
+import { hex, deg, makeSheetTexture, strokeLines, strokeDashed, seeded, wobblyCircle, boil, fadeTo, W, H, DESK, TITLE } from '../ui/sketch';
 import { papyrusLayer, handButton } from '../ui/papyrus/papyrus';
-
-const W = 1280;
-const H = 720;
+import { C as CAVE } from '../ui/labyrinth';
 
 // Change `count` to give a group more or fewer sublevels.
 // `scenes` lists the scene key each sublevel opens, in order; circles without one aren't playable yet.
@@ -24,14 +22,7 @@ const PROLOGUE_GAP = 200;
 const STEP = 150;
 const GROUP_GAP = 220;
 
-const C = {
-    bg: '#17122a', minor: '#251d40', major: '#34295a',
-    margin: '#6b52c9',
-    trailEdge: '#4a3c78', trailFill: '#2a2150', trailDash: '#8f74e6',
-    node: '#17122a', nodeStroke: '#c7b2ff', ring: '#b79cff',
-    label: '#cfc4f2', bracket: '#8f74e6',
-    gold: '#f0c33c', goldLight: '#ffe28a'
-};
+const C = { ...CAVE, margin: '#6b52c9', trailFill: '#2a2150', ring: '#b79cff', goldLight: '#ffe28a' };
 
 const pathY = (x) => 370 + 115 * Math.sin(x / 260) + 42 * Math.sin(x / 105 + 1.3);
 
@@ -119,11 +110,11 @@ export class StoryMap extends Scene
         for (let x = 130; x <= this.worldW - 130; x += 6) { pts.push({ x, y: pathY(x) }); }
 
         const g = this.add.graphics();
-        g.lineStyle(42, hex(C.trailEdge), 1);
+        g.lineStyle(42, hex(C.faint), 1);
         strokeLines(g, pts);
         g.lineStyle(35, hex(C.trailFill), 1);
         strokeLines(g, pts);
-        g.lineStyle(2.5, hex(C.trailDash), 0.85);
+        g.lineStyle(2.5, hex(C.dash), 0.85);
         strokeDashed(g, pts, 12, 10);
 
         for (let i = 1; i < this.nodes.length; i++)
@@ -137,7 +128,7 @@ export class StoryMap extends Scene
             const len = Math.hypot(1, slope);
             const nx = -slope / len;
             const ny = 1 / len;
-            g.lineStyle(3, hex(C.nodeStroke), 0.9);
+            g.lineStyle(3, hex(C.ink), 0.9);
             g.lineBetween(x - nx * 24, y - ny * 24, x + nx * 24, y + ny * 24);
         }
     }
@@ -152,7 +143,7 @@ export class StoryMap extends Scene
             const cx = (x0 + x1) / 2;
 
             const br = this.add.graphics();
-            br.lineStyle(2.5, hex(C.bracket), 0.9);
+            br.lineStyle(2.5, hex(C.dash), 0.9);
             strokeLines(br, [
                 { x: x0, y: 604 + (rnd() - 0.5) * 2 }, { x: x0 + (rnd() - 0.5) * 2, y: 618 },
                 { x: (x0 + x1) / 2, y: 619 + (rnd() - 0.5) * 2 },
@@ -191,14 +182,14 @@ export class StoryMap extends Scene
                     return;
                 }
                 const r = n.boss ? 26 : 21;
-                gg.fillStyle(hex(C.node), 1);
+                gg.fillStyle(hex(C.bg), 1);
                 gg.fillCircle(n.x, n.y, r);
-                gg.lineStyle(3, hex(C.nodeStroke), 1);
+                gg.lineStyle(3, hex(C.ink), 1);
                 strokeLines(gg, wobblyCircle(n.x, n.y, r, rnd));
 
                 if (n.boss)
                 {
-                    gg.lineStyle(2, hex(C.trailDash), 0.9);
+                    gg.lineStyle(2, hex(C.dash), 0.9);
                     strokeLines(gg, wobblyCircle(n.x, n.y, r + 7, rnd));
                 }
             });
@@ -248,16 +239,8 @@ export class StoryMap extends Scene
             this.tweens.add({ targets: this.ring, x: n.x + 5, duration: 45, yoyo: true, repeat: 2, ease: 'Sine.easeInOut', onComplete: () => this.ring.setPosition(n.x, n.y) });
             return;
         }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(n.scene, { from: 'StoryMap', at: i }));
+        fadeTo(this, n.scene, { from: 'StoryMap', at: i });
     }
 
-    back ()
-    {
-        if (this.leaving) { return; }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('CalculusCaverns', { landed: true }));
-    }
+    back () { fadeTo(this, 'CalculusCaverns', { landed: true }); }
 }

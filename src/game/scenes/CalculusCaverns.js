@@ -1,10 +1,6 @@
 import { Scene, Math as PMath } from 'phaser';
-import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, seeded, markerLine, DESK, HAND } from '../ui/sketch';
+import { hex, deg, makeSheetTexture, bezierPoints, strokeLines, seeded, markerLine, fadeTo, reduceMotion, W, H, DESK, HAND, DISPLAY } from '../ui/sketch';
 import { papyrusLayer, sketchMenu, handButton } from '../ui/papyrus/papyrus';
-
-const W = 1280;
-const H = 720;
-const BODY = HAND;
 
 const STRETCH = 1.9;
 const sy = (y) => Math.round(640 - (640 - y) * STRETCH);
@@ -21,12 +17,10 @@ const THEMES = {
         fillBottom: '#cdb9f2', fillAlpha: 0.7,
         axes: '#2e2a3a', curve: '#4a3a7a', glow: null,
         riemann: '#6b4fbf', riemannStroke: 0.3, riemannFill: 0.06,
-        ticks: '#2e2a3a', tickAlpha: 0.6, arrows: '#6b4fbf',
-        hole: '#f7f3fd', holeStroke: '#4a3a7a', marks: '#4a3a7a',
+        ticks: '#2e2a3a', tickAlpha: 0.6, hole: '#f7f3fd',
         crystal: '#9b7be0', crystalStroke: '#5a3fae',
         figure: '#2e2a3a', beam: '#f0c33c', beamAlpha: 0.3,
-        label: '#2e2a3a', fnLabel: '#4a3a7a',
-        eyebrow: '#5a3fae', title: '#2e2a3a', tagline: '#5e5670', footer: '#5e5670',
+        title: '#2e2a3a', tagline: '#5e5670',
         underline: '#2e2a3a'
     },
     dark: {
@@ -35,12 +29,10 @@ const THEMES = {
         fillBottom: '#2f2559', fillAlpha: 1,
         axes: '#cfc4f2', curve: '#c7b2ff', glow: '#b79cff',
         riemann: '#b79cff', riemannStroke: 0.28, riemannFill: 0.05,
-        ticks: '#cfc4f2', tickAlpha: 0.55, arrows: '#b79cff',
-        hole: '#17122a', holeStroke: '#c7b2ff', marks: '#8f74e6',
+        ticks: '#cfc4f2', tickAlpha: 0.55, hole: '#17122a',
         crystal: '#7fe8d6', crystalStroke: '#bff5ea',
         figure: '#e6dcff', beam: '#fff3b0', beamAlpha: 0.2,
-        label: '#cfc4f2', fnLabel: '#c7b2ff',
-        eyebrow: '#b79cff', title: '#f4f0ff', tagline: '#b3aacb', footer: '#9d94b8',
+        title: '#f4f0ff', tagline: '#b3aacb',
         underline: '#ece6ff'
     }
 };
@@ -89,8 +81,7 @@ export class CalculusCaverns extends Scene
         keys.on('keydown-ENTER', () => this.landed && this.startStory());
         keys.on('keydown-ESC', () => this.landed && this.backToSubjects());
 
-        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion || (data && data.landed))
+        if (reduceMotion() || (data && data.landed))
         {
             this.cameras.main.fadeIn(250, 0, 0, 0);
             this.land(false);
@@ -208,29 +199,14 @@ export class CalculusCaverns extends Scene
             title: 'Calculus Caverns',
             titleSize: '4rem',
             tagline: 'World IV',
-            items: [
-                { text: 'Story Mode', action: () => this.startStory() },
-                { text: 'Speedrun Mode', action: () => {} }
-            ]
+            items: [ { text: 'Story Mode', action: () => this.startStory() } ]
         });
         handButton(this.menu, '←', { x: 168, y: 40, onClick: () => this.backToSubjects() });
     }
 
-    startStory ()
-    {
-        if (this.leaving) { return; }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('StoryMap'));
-    }
+    startStory () { fadeTo(this, 'StoryMap'); }
 
-    backToSubjects ()
-    {
-        if (this.leaving) { return; }
-        this.leaving = true;
-        this.cameras.main.fadeOut(250, 0, 0, 0);
-        this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Launch'));
-    }
+    backToSubjects () { fadeTo(this, 'Launch'); }
 
     update (time, delta)
     {
@@ -377,16 +353,14 @@ export class CalculusCaverns extends Scene
         if (name === 'light')
         {
             const title = this.add.text(168, 190, 'Calculus Caverns', {
-                fontFamily: '"Indie Flower", cursive', fontSize: '64px', color: t.title, letterSpacing: 3
+                fontFamily: DISPLAY, fontSize: '64px', color: t.title, letterSpacing: 3
             });
             const under = this.add.graphics();
             const uy = 190 + 64 + 1;
             markerLine(under, 168, uy, title.width, seeded(5), t.underline, { thick: 8, rise: -4 });
-            const tagline = this.add.text(168, 282, 'World IV', { fontFamily: BODY, fontSize: '37px', color: t.tagline }).setAlpha(0.75);
-            const items = [ 'Story Mode', 'Speedrun Mode' ].map((label, i) => this.add.text(168, 376 + i * 89, label, {
-                fontFamily: BODY, fontSize: '45px', fontStyle: 'bold', color: t.title
-            }));
-            inner.add([ title, under, tagline, ...items ]);
+            const tagline = this.add.text(168, 282, 'World IV', { fontFamily: HAND, fontSize: '37px', color: t.tagline }).setAlpha(0.75);
+            const story = this.add.text(168, 376, 'Story Mode', { fontFamily: HAND, fontSize: '45px', fontStyle: 'bold', color: t.title });
+            inner.add([ title, under, tagline, story ]);
         }
 
         return { outer, inner, glows, twinkles, poly: sheet.poly };

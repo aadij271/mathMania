@@ -1,11 +1,11 @@
-import { hex, seeded } from '../ui/sketch';
+import { hex, seeded, jitter, reduceMotion } from '../ui/sketch';
 
 // Leg lengths match the .styk rig so every pose still puts the feet on the floor.
 // Poses are in authored space: facing left (-x), y down, origin on the floor under the hip.
 
 const H = 46;
 
-export const BUILD = {
+const BUILD = {
     head: H,
     torso: 1.95 * H,
     neck: 0.2 * H,
@@ -15,11 +15,6 @@ export const BUILD = {
     shin: 63,
     sole: 0.28 * H
 };
-
-export function bodyHeight (hipY)
-{
-    return -hipY + BUILD.sole + BUILD.torso + BUILD.neck + BUILD.head;
-}
 
 export const DEFAULT_LOOK = {
     skin: '#f3cfb0',
@@ -44,7 +39,6 @@ const add = (p, d, k) => ({ x: p.x + d.x * k, y: p.y + d.y * k });
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const D = Math.PI / 180;
-const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export function capeTarget (vx, vy)
 {
@@ -52,7 +46,7 @@ export function capeTarget (vx, vy)
     return clamp(8 * D + run * 55 * D + clamp(vy / 600, -1, 1) * 35 * D, 0, 110 * D);
 }
 
-function capsulePts (a, b, r0, r1)
+export function capsulePts (a, b, r0, r1)
 {
     const th = Math.atan2(b.y - a.y, b.x - a.x);
     const pts = [];
@@ -111,11 +105,6 @@ class Pen
         return seeded(this.n * 131 + this.frame * 7919);
     }
 
-    jitter (pts, rnd, amt)
-    {
-        return pts.map((p) => ({ x: p.x + (rnd() - 0.5) * 2 * amt, y: p.y + (rnd() - 0.5) * 2 * amt }));
-    }
-
     shape (pts, color, { hatch = false, pen = 1 } = {})
     {
         const g = this.g;
@@ -131,14 +120,14 @@ class Pen
         }
         if (hatch) { this.hatch(outline, rnd); }
 
-        const main = this.jitter(outline, rnd, L.wobble);
+        const main = jitter(outline, rnd, L.wobble);
         const start = Math.floor(rnd() * main.length);
         const loop = [];
         for (let i = 0; i <= main.length + 1; i++) { loop.push(main[(start + i) % main.length]); }
         g.lineStyle(L.pen * pen, this.ink, 0.92);
         g.strokePoints(loop, false);
 
-        const ghost = this.jitter(outline, rnd, L.wobble * 1.6);
+        const ghost = jitter(outline, rnd, L.wobble * 1.6);
         g.lineStyle(L.pen * pen * 0.45, this.ink, 0.3);
         g.strokePoints(ghost.slice(0, Math.ceil(ghost.length * (0.55 + rnd() * 0.35))), false);
     }
@@ -177,7 +166,7 @@ class Pen
     {
         const rnd = this.rnd();
         const g = this.g;
-        const wob = this.jitter(subdivide(pts, 10).concat([ pts[pts.length - 1] ]), rnd, this.look.wobble * 0.7);
+        const wob = jitter(subdivide(pts, 10).concat([ pts[pts.length - 1] ]), rnd, this.look.wobble * 0.7);
         g.lineStyle(width, hex(color), alpha);
         g.strokePoints(wob, false);
     }

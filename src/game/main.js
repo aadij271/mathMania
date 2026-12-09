@@ -1,11 +1,9 @@
 import { Boot } from './scenes/Boot';
 import { Launch } from './scenes/Launch';
 import { CalculusCaverns } from './scenes/CalculusCaverns';
-import { Playground } from './scenes/Playground';
 import { StoryMap } from './scenes/StoryMap';
 import { Prologue } from './scenes/Prologue';
 import LimitLabyrinth1 from './scenes/LimitLabyrinth1';
-import { LimitLabyrinthGaps } from './scenes/LimitLabyrinthGaps';
 import { AUTO, Game, Scale } from 'phaser';
 
 const config = {
@@ -28,11 +26,9 @@ const config = {
         Boot,
         Launch,
         CalculusCaverns,
-        Playground,
         StoryMap,
         Prologue,
-        LimitLabyrinth1,
-        LimitLabyrinthGaps
+        LimitLabyrinth1
     ]
 };
 

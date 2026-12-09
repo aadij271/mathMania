@@ -1,8 +1,8 @@
-import { makePlane } from './plane.js';
+import { makePlane, nearestOnSeg } from './plane.js';
 
 // No Phaser in here, so tools/gen-ll1-scene.mjs can use it from plain Node.
 
-export const U = 100;
+const U = 100;
 export const R = 28;
 export const WORLD = { w: 2400, h: 1150 };
 export const plane = makePlane({ ox: 200, oy: 1000, unit: U });
@@ -53,7 +53,7 @@ export const CHAMBERS = [
 export const START = { u: -0.5, v: c0(-0.5) };
 export const EXIT = { u: 20.8, v: 7.8 };
 
-export function route (x)
+function route (x)
 {
     if (x <= 4) { return c0(x); }
     if (x <= 8) { return c1(x); }
@@ -84,8 +84,8 @@ export function layoutFromObjects (objs)
     const at = (o) => plane.point(plane.toU(o.x), plane.toV(o.y));
 
     const pieces = objs
-        .filter((o) => o.kind === 'corridor' || o.kind === 'curve' || o.kind === 'room')
-        .map((o) => ({ tag: o.tag, pts: o.kind === 'room' ? [ at(o) ] : o.pts, r: o.radius, open: o.open }));
+        .filter((o) => o.kind === 'curve' || o.kind === 'room')
+        .map((o) => ({ tag: o.tag, pts: o.kind === 'room' ? [ at(o) ] : o.pts, r: o.radius }));
 
     const start = at(get('start'));
 
@@ -118,11 +118,8 @@ const segDist = (a, b, c, d) =>
 {
     const near = (p, q, r) =>
     {
-        const dx = q.x - p.x;
-        const dy = q.y - p.y;
-        const l2 = dx * dx + dy * dy;
-        const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((r.x - p.x) * dx + (r.y - p.y) * dy) / l2));
-        return Math.hypot(r.x - (p.x + t * dx), r.y - (p.y + t * dy));
+        const n = nearestOnSeg(p, q, r.x, r.y);
+        return Math.hypot(r.x - n.x, r.y - n.y);
     };
     return Math.min(near(a, b, c), near(a, b, d), near(c, d, a), near(c, d, b));
 };
